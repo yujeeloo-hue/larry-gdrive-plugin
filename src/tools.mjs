@@ -270,6 +270,21 @@ export const PANEL_TOOLS = [
     _meta: APP_ONLY_META,
   },
   {
+    name: "panel_stream_promise_file",
+    description: "Stream a Drive file or Workspace export directly to Larry Agent's loopback file-promise drag endpoint.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        fileId: { type: "string" },
+        format: { type: "string" },
+        uploadUrl: { type: "string" },
+        uploadToken: { type: "string" },
+      },
+      required: ["fileId", "uploadUrl", "uploadToken"],
+    },
+    _meta: APP_ONLY_META,
+  },
+  {
     name: "panel_upload_begin",
     description: "Start a Google Drive resumable upload session for a file selected or dropped in the Third Pane.",
     inputSchema: {
@@ -747,6 +762,20 @@ export function createToolHandlers({ auth, client, store, panel, logger }) {
           format: args.format || "",
         });
         return jsonResult({ ok: true, ...res });
+      } catch (err) {
+        return jsonResult({ error: toError(err) }, true);
+      }
+    },
+
+    async panel_stream_promise_file(args = {}) {
+      try {
+        requireAuth(auth);
+        const res = await client.streamFileToUrl(args.fileId, {
+          uploadUrl: args.uploadUrl,
+          uploadToken: args.uploadToken,
+          format: args.format || "",
+        });
+        return jsonResult(res);
       } catch (err) {
         return jsonResult({ error: toError(err) }, true);
       }

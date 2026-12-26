@@ -508,6 +508,75 @@ export class GoogleDriveClient {
     };
   }
 
+  /**
+   * Streams a binary Drive file or Workspace export directly to Larry Agent's
+   * loopback file-promise endpoint (`http://127.0.0.1:<port>/upload/<token>`).
+   */
+  async streamFileToUrl(fileId, { uploadUrl, uploadToken, format = "" } = {}) {
+    let parsed;
+    try {
+      parsed = new URL(String(uploadUrl || ""));
+    } catch {
+      throw new DriveError("Invalid loopback promise upload URL.", 400);
+    }
+    if (
+      parsed.protocol !== "http:" ||
+      parsed.hostname !== "127.0.0.1" ||
+      !parsed.pathname.startsWith("/upload/")
+    ) {
+      throw new DriveError("Promise stream URL must target http://127.0.0.1/upload/.", 400);
+    }
+    const token = String(uploadToken || "").trim();
+    if (!token) throw new DriveError("Missing promise upload token.", 400);
+
+    const meta = await this.getFile(fileId);
+    if (meta.isFolder) {
+      throw new DriveError("Folders cannot be streamed as single promise files.", 400);
+    }
+
+    let sourceUrl;
+    let effectiveMime = meta.mimeType;
+    if (meta.isWorkspace) {
+      const formats = EXPORT_FORMATS[meta.mimeType] || [];
+      const chosen =
+        formats.find((f) => f.ext === String(format || "").toLowerCase()) ||
+        formats[0];
+      if (!chosen) {
+        throw new DriveError(`Unsupported Google Workspace export type: ${meta.mimeType}`, 400);
+      }
+      effectiveMime = chosen.mime;
+      sourceUrl = `${API_BASE}/files/${encodeURIComponent(fileId)}/export?mimeType=${encodeURIComponent(chosen.mime)}`;
+    } else {
+      sourceUrl = `${API_BASE}/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`;
+    }
+
+    const srcRes = await this._fetchAuth(sourceUrl);
+    if (!srcRes.ok || !srcRes.body) {
+      const txt = await srcRes.text().catch(() => "");
+      throw new DriveError(txt.slice(0, 240) || `Drive stream failed (HTTP ${srcRes.status})`, srcRes.status);
+    }
+
+    const contentLength = srcRes.headers.get("content-length");
+    const uploadHeaders = {
+      authorization: `Bearer ${token}`,
+      "content-type": effectiveMime,
+      ...(contentLength && /^\d+$/.test(contentLength) ? { "content-length": contentLength } : {}),
+    };
+
+    const pushRes = await this.fetchImpl(parsed.toString(), {
+      method: "POST",
+      headers: uploadHeaders,
+      body: srcRes.body,
+      duplex: "half",
+    });
+    if (!pushRes.ok) {
+      const txt = await pushRes.text().catch(() => "");
+      throw new DriveError(txt.slice(0, 200) || `Host promise stream rejected (HTTP ${pushRes.status})`, pushRes.status);
+    }
+
+    return { ok: true, fileId: meta.id, mimeType: effectiveMime };
+  }
+
   /* ---------- Chunked Resumable Upload (for Third Pane iframe & disk) ---------- */
 
   _gcUploads() {

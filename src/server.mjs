@@ -21,7 +21,7 @@ import { ALL_TOOLS, createToolHandlers } from "./tools.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PLUGIN_ROOT = process.env.PLUGIN_ROOT || path.resolve(HERE, "..");
 const UI_URI = "ui://gdrive/pane.html";
-const PLUGIN_VERSION = "0.1.0";
+const PLUGIN_VERSION = "0.2.0";
 // Pure remote origins allowed for Google profile avatars inside the strict MCP App CSP.
 const UI_CSP_RESOURCE_DOMAINS = ["https://lh3.googleusercontent.com"];
 

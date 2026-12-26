@@ -1234,6 +1234,8 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
     modal: null,
     transfers: [],
     dragOver: false,
+    hostCaps: { promiseDrag: false, dragContext: false },
+    internalDragActive: false,
     // Login sub-states
     loginStep: 'idle', // idle | config | waiting | token
     loginScope: 'drive',
@@ -1750,7 +1752,7 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
           const att = state.attached.has(it.id);
           const ownerLabel = it.ownerName || it.ownerEmail || '—';
           return `
-            <div class="gd-row ${sel ? 'selected' : ''}" data-item-row="${esc(it.id)}">
+            <div class="gd-row ${sel ? 'selected' : ''}" data-item-row="${esc(it.id)}" ${!it.trashed ? `draggable="true" data-drag-id="${esc(it.id)}"` : ''}>
               <button class="cb ${sel ? 'checked' : ''}" data-act="toggle-select" data-id="${esc(it.id)}" aria-label="Select">${sel ? ICONS.check : ''}</button>
               <div class="file-cell" data-act="row-click" data-id="${esc(it.id)}">
                 ${fileIcon(it.kind, 20, it.shared)}
@@ -1788,7 +1790,7 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
     if (folders.length){
       html += `<div class="grid-section-title">${esc(t('section.folders'))}</div><div class="folder-grid">` +
         folders.map(it => `
-          <div class="folder-card ${state.selected.has(it.id) ? 'selected' : ''}" data-act="row-click" data-id="${esc(it.id)}">
+          <div class="folder-card ${state.selected.has(it.id) ? 'selected' : ''}" data-act="row-click" data-id="${esc(it.id)}" ${!it.trashed ? `draggable="true" data-drag-id="${esc(it.id)}"` : ''}>
             ${fileIcon('folder', 20, it.shared)}
             <span class="fc-name">${esc(it.name)}</span>
             ${it.starred ? ICONS.starFill : ''}
@@ -1798,7 +1800,7 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
     if (files.length){
       html += `<div class="grid-section-title">${esc(t('section.files'))}</div><div class="file-grid">` +
         files.map(it => `
-          <div class="file-card ${state.selected.has(it.id) ? 'selected' : ''}" data-act="row-click" data-id="${esc(it.id)}">
+          <div class="file-card ${state.selected.has(it.id) ? 'selected' : ''}" data-act="row-click" data-id="${esc(it.id)}" ${!it.trashed ? `draggable="true" data-drag-id="${esc(it.id)}"` : ''}>
             <div class="file-card-head">
               ${fileIcon(it.kind, 18, it.shared)}
               <span class="file-card-name">${esc(it.name)}</span>
@@ -2691,26 +2693,94 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
     img.remove();
   }, true);
 
-  /* Drag and drop local files */
+  /* Drag out of Drive (to Desktop/Finder/Explorer via native file promise, or to Composer via context) */
   const appEl = document.getElementById('app');
+  const PLUGIN_DRAG_CONTEXT_MIME = 'application/x-larry-plugin-context';
+  function makeDragNonce(){
+    return 'drg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+  }
+  function defaultPromiseExport(it){
+    if (!it.isWorkspace) return { fileName: it.name, mimeType: it.mimeType || 'application/octet-stream', format: '' };
+    const fmt = (it.exportFormats && it.exportFormats[0]) || { ext: 'pdf', mime: 'application/pdf' };
+    const suffix = '.' + fmt.ext;
+    const fileName = it.name.toLowerCase().endsWith(suffix) ? it.name : (it.name + suffix);
+    return { fileName, mimeType: fmt.mime || 'application/pdf', format: fmt.ext };
+  }
+
+  appEl.addEventListener('dragstart', (e) => {
+    const row = e.target?.closest?.('[data-drag-id]');
+    if (!row) return;
+    const fileId = row.getAttribute('data-drag-id');
+    const it = state.files.find(x => x.id === fileId);
+    if (!it || it.trashed) return;
+
+    state.internalDragActive = true;
+    const contextSpec = {
+      id: it.id,
+      label: it.name,
+      resolveTool: 'panel_get_context_payload',
+      resolveArgs: { fileId: it.id },
+    };
+
+    // Files on hosts with native file-promise drag (macOS NSFilePromiseProvider / Windows IDataObject+IStream):
+    // supports BOTH drop-to-Desktop (lazy stream download) AND drop-to-Composer (context pill) in one gesture!
+    if (!it.isFolder && state.hostCaps.promiseDrag){
+      e.preventDefault();
+      const exp = defaultPromiseExport(it);
+      hostRpc('ui/start-promise-drag', {
+        fileName: exp.fileName,
+        mimeType: exp.mimeType,
+        ...(it.isWorkspace || it.size == null ? {} : { sizeBytes: Number(it.size) }),
+        downloadTool: 'panel_stream_promise_file',
+        downloadArgs: { fileId: it.id, ...(exp.format ? { format: exp.format } : {}) },
+        context: contextSpec,
+      }, 15000).catch(() => {}).finally(() => {
+        setTimeout(() => { state.internalDragActive = false; }, 120);
+      });
+      return;
+    }
+
+    // Folders or hosts without native promiseDrag: HTML5 cross-iframe drag straight into Composer!
+    if (e.dataTransfer){
+      const nonce = makeDragNonce();
+      e.dataTransfer.effectAllowed = 'copy';
+      e.dataTransfer.setData(PLUGIN_DRAG_CONTEXT_MIME, nonce);
+      e.dataTransfer.setData('text/plain', it.name);
+      if (state.hostCaps.dragContext){
+        hostRpc('ui/register-drag-context', { nonce, context: contextSpec }, 5000).catch(() => {});
+      }
+    }
+  });
+  appEl.addEventListener('dragend', () => {
+    state.internalDragActive = false;
+  });
+
+  /* Drag and drop local files INTO Drive to auto-upload */
   let dragDepth = 0;
+  function isExternalFileDrop(e){
+    if (state.mode !== 'signed_in' || state.internalDragActive) return false;
+    const types = Array.from(e.dataTransfer?.types || []);
+    if (types.includes(PLUGIN_DRAG_CONTEXT_MIME)) return false;
+    return types.includes('Files');
+  }
   appEl.addEventListener('dragenter', (e) => {
-    if (state.mode !== 'signed_in') return;
+    if (!isExternalFileDrop(e)) return;
     e.preventDefault();
     dragDepth++;
     if (!state.dragOver){ state.dragOver = true; render(); }
   });
   appEl.addEventListener('dragover', (e) => {
-    if (state.mode !== 'signed_in') return;
+    if (!isExternalFileDrop(e)) return;
     e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
   });
   appEl.addEventListener('dragleave', (e) => {
-    if (state.mode !== 'signed_in') return;
+    if (!state.dragOver && dragDepth === 0) return;
     dragDepth = Math.max(0, dragDepth - 1);
     if (dragDepth === 0 && state.dragOver){ state.dragOver = false; render(); }
   });
   appEl.addEventListener('drop', (e) => {
-    if (state.mode !== 'signed_in') return;
+    if (!isExternalFileDrop(e)) return;
     e.preventDefault();
     dragDepth = 0;
     state.dragOver = false;
@@ -2737,6 +2807,10 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
   render();
   hostRpc('ui/initialize', { protocolVersion: '2025-06-18' }, 4000)
     .then((res) => {
+      if (res && res.hostCapabilities){
+        state.hostCaps.promiseDrag = Boolean(res.hostCapabilities.promiseDrag);
+        state.hostCaps.dragContext = Boolean(res.hostCapabilities.dragContext);
+      }
       if (res && res.hostContext) applyHostContext(res.hostContext);
       window.parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized' }, '*');
     })

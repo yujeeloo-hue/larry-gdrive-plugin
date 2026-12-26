@@ -30,6 +30,9 @@ describe("ui/pane.html invariants", () => {
     assert.equal(/ask larry to summarize/i.test(html), false, "must not contain Ask Larry to summarize");
     assert.equal(/让\s*Larry\s*总结/.test(html), false, "must not contain 让 Larry 总结");
     assert.equal(/<(?:script|link|img)[^>]*(?:src|href)=["']https?:/i.test(html), false, "no external CDN/img URLs");
+    assert.ok(html.includes('draggable="true"'), "rows/cards should be draggable");
+    assert.ok(html.includes("ui/start-promise-drag"), "supports OS lazy file-promise drag");
+    assert.ok(html.includes("ui/register-drag-context"), "supports drag-to-composer context");
   });
 
   it("ships frameless Google Drive 2026 SVG assets", async () => {

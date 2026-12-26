@@ -207,6 +207,51 @@ describe("GoogleDriveClient", () => {
       assert.equal(res.done, true);
       assert.equal(res.file.id, "up_1");
       assert.equal(uploadedParts.length, 1);
+
+      // Promise drag stream security guard rejects non-loopback URLs
+      await assert.rejects(
+        () => client.streamFileToUrl("d1", { uploadUrl: "https://evil.example.com/upload/x", uploadToken: "tok" }),
+        /127\.0\.0\.1/,
+      );
+    } finally {
+      auth.dispose();
+      await fsp.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("streams a Drive export to Larry Agent loopback promise endpoint", async () => {
+    const dir = await makeTempDir();
+    let receivedBody = "";
+    let receivedAuth = "";
+    const mockFetch = async (url, init = {}) => {
+      const u = String(url);
+      if (u.includes("/drive/v3/files/d1?")) {
+        return new Response(JSON.stringify({ id: "d1", name: "Spec", mimeType: MIME_DOC }), { status: 200 });
+      }
+      if (u.includes("/drive/v3/files/d1/export")) {
+        return new Response("PDF-STREAM-BYTES", { status: 200, headers: { "content-type": "application/pdf", "content-length": "16" } });
+      }
+      if (u === "http://127.0.0.1:45678/upload/t1") {
+        receivedAuth = init.headers?.authorization || "";
+        receivedBody = await new Response(init.body).text();
+        return new Response('{"ok":true}', { status: 200 });
+      }
+      return new Response("{}", { status: 404 });
+    };
+
+    const store = await new AuthStore(dir).init();
+    await store.upsertAccount({ email: "dev@example.com", accessToken: "tok_live", expiresAt: Date.now() + 3600_000 });
+    const auth = new GoogleAuthManager({ store, fetchImpl: mockFetch, env: {} });
+    const client = new GoogleDriveClient({ auth, fetchImpl: mockFetch });
+    try {
+      const res = await client.streamFileToUrl("d1", {
+        uploadUrl: "http://127.0.0.1:45678/upload/t1",
+        uploadToken: "sec_tok",
+        format: "pdf",
+      });
+      assert.equal(res.ok, true);
+      assert.equal(receivedAuth, "Bearer sec_tok");
+      assert.equal(receivedBody, "PDF-STREAM-BYTES");
     } finally {
       auth.dispose();
       await fsp.rm(dir, { recursive: true, force: true });
