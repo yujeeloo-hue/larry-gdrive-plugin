@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <!-- Dock resting glass state for DARK theme: frameless Google Drive 2026 silhouette -->
+  <defs>
+    <mask id="gd26-dock-gd-mask" width="168" height="154" x="12" y="18" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+      <path fill="#ffffff" d="M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z"/>
+    </mask>
+    <linearGradient id="gd26-dock-gd-rim" x1="96" y1="18" x2="96" y2="172" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity="0.58"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.34"/>
+    </linearGradient>
+  </defs>
+  <g transform="scale(0.125)">
+    <g mask="url(#gd26-dock-gd-mask)">
+      <path fill="#ffffff" fill-opacity="0.28" d="M206.905 172.02h-91.888l-19.015-32.934 45.944-79.578z"/>
+      <path fill="#ffffff" fill-opacity="0.16" d="M-14.919 172.006 50.04 59.494v.002L31.032 92.422h38.02L115 172.004l-129.918.001z"/>
+      <path fill="#ffffff" fill-opacity="0.40" d="M96.007-20.085 141.954 59.5l-19.011 32.928H31.048z"/>
+    </g>
+    <path d="M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z" stroke="url(#gd26-dock-gd-rim)" stroke-width="8" stroke-linejoin="round"/>
+  </g>
+</svg>

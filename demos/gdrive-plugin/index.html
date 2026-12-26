@@ -1,0 +1,2873 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Google Drive · Larry Agent Third Pane Demo</title>
+<style>
+:root{
+  --font-ui: "Google Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --pane-w: 640px;
+}
+
+/* ---------- Google Drive Material 3 Light Theme ---------- */
+:root, :root[data-theme="light"]{
+  color-scheme: light;
+  --outer-bg: #eef2f7;
+  --shell-bg: #f8fafd;
+  --surface: #ffffff;
+  --surface-2: #f0f4f9;
+  --surface-3: #e9eef6;
+  --surface-hover: #edf2fa;
+  --row-hover: #f1f5fb;
+  --row-selected: #c2e7ff;
+  --row-selected-hover: #b3dffb;
+  --fg: #1f1f1f;
+  --fg-muted: #444746;
+  --fg-subtle: #747775;
+  --border: #e0e3eb;
+  --border-subtle: #ebeff5;
+  --border-strong: #c4c7c5;
+  --accent: #0b57d0;
+  --accent-hover: #0842a0;
+  --accent-fg: #ffffff;
+  --accent-soft: #d3e3fd;
+  --accent-soft-fg: #041e49;
+  --nav-active-bg: #c2e7ff;
+  --nav-active-fg: #001d35;
+  --fab-bg: #ffffff;
+  --fab-hover: #edf1fa;
+  --fab-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
+  --search-bg: #e9eef6;
+  --search-focus: #ffffff;
+  --search-shadow: 0 1px 3px rgba(60,64,67,.24), 0 1px 2px rgba(60,64,67,.12);
+  --menu-bg: #ffffff;
+  --menu-shadow: 0 2px 6px 2px rgba(60,64,67,.15), 0 1px 2px rgba(60,64,67,.3);
+  --danger: #b3261e;
+  --danger-bg: #fce8e6;
+  --warn: #b06000;
+  --warn-bg: #fef7e0;
+  --success: #137333;
+  --success-bg: #e6f4ea;
+  --pill-bg: #edf2fc;
+  --pill-border: #c2d7fa;
+  --pill-fg: #0b57d0;
+  --scrim: rgba(15, 23, 42, .38);
+  --harness-bg: rgba(255,255,255,.88);
+  --harness-border: rgba(15,23,42,.1);
+  --pane-shadow: 0 10px 36px rgba(15,23,42,.12), 0 1px 3px rgba(15,23,42,.08);
+  --doc-blue: #4285f4;
+  --sheet-green: #0f9d58;
+  --slide-yellow: #f4b400;
+  --pdf-red: #ea4335;
+}
+
+/* ---------- Google Drive Material 3 Dark Theme ---------- */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --outer-bg: #0c0d10;
+  --shell-bg: #1b1b1b;
+  --surface: #131314;
+  --surface-2: #1e1f20;
+  --surface-3: #282a2c;
+  --surface-hover: #2a2b2d;
+  --row-hover: #212224;
+  --row-selected: #004a77;
+  --row-selected-hover: #00578c;
+  --fg: #e3e3e3;
+  --fg-muted: #c4c7c5;
+  --fg-subtle: #8e918f;
+  --border: #333537;
+  --border-subtle: #252729;
+  --border-strong: #5e5e5e;
+  --accent: #a8c7fa;
+  --accent-hover: #d3e3fd;
+  --accent-fg: #062e6f;
+  --accent-soft: #0842a0;
+  --accent-soft-fg: #d3e3fd;
+  --nav-active-bg: #004a77;
+  --nav-active-fg: #c2e7ff;
+  --fab-bg: #37393b;
+  --fab-hover: #44474a;
+  --fab-shadow: 0 2px 6px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4);
+  --search-bg: #282a2c;
+  --search-focus: #333537;
+  --search-shadow: 0 2px 8px rgba(0,0,0,.45);
+  --menu-bg: #282a2c;
+  --menu-shadow: 0 4px 16px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+  --danger: #f2b8b5;
+  --danger-bg: rgba(242,184,181,.14);
+  --warn: #fdd663;
+  --warn-bg: rgba(253,214,99,.14);
+  --success: #81c995;
+  --success-bg: rgba(129,201,149,.14);
+  --pill-bg: rgba(168,199,250,.14);
+  --pill-border: rgba(168,199,250,.32);
+  --pill-fg: #a8c7fa;
+  --scrim: rgba(0, 0, 0, .6);
+  --harness-bg: rgba(24,25,28,.92);
+  --harness-border: rgba(255,255,255,.1);
+  --pane-shadow: 0 14px 44px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.07);
+  --doc-blue: #669df6;
+  --sheet-green: #5bb974;
+  --slide-yellow: #fcc934;
+  --pdf-red: #f28b82;
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+html, body{ margin:0; padding:0; height:100%; overflow:hidden; }
+body{
+  font: 13px/1.45 var(--font-ui);
+  background: var(--outer-bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+button, input, select, textarea{ font: inherit; color: inherit; }
+button{ background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+svg{ flex: none; display: block; }
+code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surface-3); padding: 1px 5px; border-radius: 5px; }
+
+/* ---------- Top Demo Harness Bar (Larry Agent Preview Controls) ---------- */
+.harness{
+  flex: none;
+  height: 42px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--harness-bg);
+  border-bottom: 1px solid var(--harness-border);
+  backdrop-filter: blur(12px);
+  font-size: 12px;
+  z-index: 50;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.harness::-webkit-scrollbar{ display:none; }
+.harness-brand{
+  display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; color: var(--fg);
+}
+.harness-badge{
+  font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  background: var(--pill-bg); color: var(--pill-fg); border: 1px solid var(--pill-border);
+}
+.harness-sep{ width: 1px; height: 16px; background: var(--border); flex: none; }
+.harness-group{ display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.harness-lbl{ color: var(--fg-subtle); font-size: 11px; margin-right: 2px; }
+.h-seg{
+  display: inline-flex; padding: 2px; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.h-btn{
+  height: 24px; padding: 0 8px; border-radius: 6px; font-size: 11.5px; color: var(--fg-muted);
+  display: inline-flex; align-items: center; gap: 4px; transition: background .12s, color .12s;
+  white-space: nowrap;
+}
+.h-btn:hover{ color: var(--fg); }
+.h-btn.active{ background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.harness-right{ margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+
+/* Dock icon hover preview inside harness (frameless silhouette) */
+.dock-preview{
+  position: relative; width: 26px; height: 26px; border-radius: 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; cursor: pointer;
+}
+.dock-preview:hover{ background: var(--surface-hover); }
+.dock-preview svg{ position: absolute; width: 22px; height: 22px; transition: opacity .18s ease, transform .18s ease; }
+.dock-preview .dock-color{ opacity: 0; transform: scale(.92); }
+.dock-preview:hover .dock-color, .dock-preview.active .dock-color{ opacity: 1; transform: scale(1); }
+.dock-preview:hover .dock-glass, .dock-preview.active .dock-glass{ opacity: 0; }
+
+/* ---------- Stage & Simulated Larry Agent Third Pane ---------- */
+.stage{
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px;
+  overflow: hidden;
+}
+.pane-shell{
+  width: var(--pane-w);
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--shell-bg);
+  box-shadow: var(--pane-shadow);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: width .22s cubic-bezier(.22,1,.36,1);
+}
+@media (max-width: 720px){
+  .stage{ padding: 0; }
+  .pane-shell{ border-radius: 0; border: 0; width: 100% !important; }
+}
+
+/* ---------- Google Drive Header ---------- */
+.gd-header{
+  flex: none;
+  height: 56px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--shell-bg);
+}
+.gd-brand{
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px;
+  color: var(--fg); font-size: 16px; font-weight: 500; letter-spacing: -.01em; flex: none;
+}
+.gd-brand:hover{ background: var(--surface-hover); }
+.gd-search{
+  flex: 1; min-width: 0; height: 38px; padding: 0 6px 0 12px;
+  border-radius: 999px; background: var(--search-bg);
+  display: flex; align-items: center; gap: 8px;
+  transition: background .15s, box-shadow .15s;
+}
+.gd-search:focus-within{
+  background: var(--search-focus);
+  box-shadow: var(--search-shadow);
+}
+.gd-search input{
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  font-size: 13px; color: var(--fg);
+}
+.gd-search input::placeholder{ color: var(--fg-subtle); }
+.gd-hdr-actions{ display: flex; align-items: center; gap: 2px; flex: none; }
+
+.icon-btn{
+  width: 32px; height: 32px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--fg-muted); transition: background .12s, color .12s;
+  position: relative;
+}
+.icon-btn:hover{ background: var(--surface-hover); color: var(--fg); }
+.icon-btn.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); }
+.icon-btn.sm{ width: 28px; height: 28px; }
+
+.avatar-btn{
+  width: 32px; height: 32px; border-radius: 999px; margin-left: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px; transition: background .12s;
+}
+.avatar-btn:hover{ background: var(--surface-hover); }
+.avatar{
+  width: 26px; height: 26px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 600; font-size: 12px; user-select: none; flex: none;
+}
+
+/* ---------- Narrow Compact Nav Strip (when pane < 680px) ---------- */
+.compact-nav{
+  flex: none;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.compact-nav::-webkit-scrollbar{ display: none; }
+.pane-shell.is-narrow .compact-nav{ display: flex; }
+.pane-shell.is-narrow .gd-sidebar{ display: none; }
+
+.fab-mini{
+  height: 30px; padding: 0 11px 0 9px; border-radius: 999px;
+  background: var(--fab-bg); color: var(--fg);
+  border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(60,64,67,.18);
+  display: inline-flex; align-items: center; gap: 5px; font-weight: 500; font-size: 12px; line-height: 1;
+  flex: none; transition: background .12s, border-color .12s;
+}
+.fab-mini:hover{ background: var(--fab-hover); border-color: var(--border-strong); }
+
+.nav-chip{
+  height: 30px; padding: 0 11px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; line-height: 1; color: var(--fg-muted); white-space: nowrap; flex: none;
+  transition: background .12s, color .12s;
+}
+.nav-chip:hover{ background: var(--surface-hover); color: var(--fg); }
+.nav-chip.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); font-weight: 600; }
+
+/* ---------- Workspace Body (Sidebar + Main Card) ---------- */
+.gd-body{
+  flex: 1; min-height: 0;
+  display: flex;
+  padding: 0 10px 10px;
+  gap: 8px;
+  position: relative;
+}
+.pane-shell.is-narrow .gd-body{ padding: 0 8px 8px; }
+
+/* Wide Left Rail */
+.gd-sidebar{
+  width: 184px; flex: none;
+  display: flex; flex-direction: column;
+  padding: 2px 2px 4px;
+  overflow-y: auto;
+}
+.fab{
+  width: 100%; height: 34px; padding: 0 12px; margin: 0 0 8px;
+  border-radius: 999px;
+  background: var(--fab-bg); color: var(--fg);
+  border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(60,64,67,.18);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 500; line-height: 1;
+  transition: background .12s, border-color .12s;
+}
+.fab:hover{ background: var(--fab-hover); border-color: var(--border-strong); }
+.nav-item{
+  width: 100%; height: 34px; padding: 0 12px; border-radius: 999px;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--fg-muted); font-size: 13px;
+  transition: background .12s, color .12s;
+}
+.nav-item:hover{ background: var(--surface-hover); color: var(--fg); }
+.nav-item.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); font-weight: 600; }
+.nav-item .nav-cnt{
+  margin-left: auto; font-size: 11px; color: var(--fg-subtle); font-variant-numeric: tabular-nums;
+}
+.nav-item.active .nav-cnt{ color: var(--nav-active-fg); opacity: .8; }
+.nav-div{ height: 1px; background: var(--border-subtle); margin: 8px 12px; }
+
+.quota-card{
+  margin-top: auto;
+  padding: 10px 12px 6px;
+}
+.quota-bar{
+  height: 4px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin: 6px 0 5px;
+}
+.quota-fill{ height: 100%; border-radius: 999px; background: var(--accent); transition: width .3s ease; }
+.quota-txt{ font-size: 11.5px; color: var(--fg-muted); }
+
+/* Main Rounded Content Card (Signature Google Drive 2024+ Canvas) */
+.gd-main{
+  flex: 1; min-width: 0; min-height: 0;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Breadcrumb & Filter Toolbar */
+.gd-toolbar{
+  flex: none;
+  padding: 10px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.gd-toolbar-row{
+  display: flex; align-items: center; gap: 6px; min-height: 30px;
+}
+.breadcrumbs{
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 2px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.breadcrumbs::-webkit-scrollbar{ display: none; }
+.crumb{
+  padding: 4px 8px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  color: var(--fg-muted); white-space: nowrap; transition: background .12s, color .12s;
+}
+.crumb:hover{ background: var(--surface-hover); color: var(--fg); }
+.crumb.current{ color: var(--fg); font-weight: 600; }
+.crumb-sep{ color: var(--fg-subtle); flex: none; }
+
+/* Filter chips row */
+.filter-row{
+  display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filter-row::-webkit-scrollbar{ display: none; }
+.f-chip{
+  height: 26px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; color: var(--fg-muted); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.f-chip:hover{ background: var(--surface-hover); color: var(--fg); }
+.f-chip.active{ background: var(--nav-active-bg); border-color: transparent; color: var(--nav-active-fg); font-weight: 500; }
+
+/* Batch Selection Action Pill (Google Drive style) */
+.sel-bar{
+  flex: none;
+  margin: 8px 12px 0;
+  height: 38px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sel-cnt{ font-size: 12.5px; font-weight: 600; padding: 0 8px 0 4px; white-space: nowrap; }
+.sel-bar .btn-tonal{ margin-left: 2px; }
+
+/* Trash Banner */
+.trash-banner{
+  flex: none;
+  margin: 8px 12px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12px; color: var(--fg-muted);
+}
+
+/* ---------- File List & Grid ---------- */
+.gd-content{
+  flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 12px;
+}
+.gd-list-head{
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 74px 74px 62px 76px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky; top: 0; background: var(--surface); z-index: 4;
+}
+.gd-row{
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 74px 74px 62px 76px;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background .1s;
+  user-select: none;
+}
+.gd-row:last-child{ border-bottom: 0; }
+.gd-row:hover{ background: var(--row-hover); }
+.gd-row.selected{ background: var(--row-selected); border-bottom-color: transparent; }
+.gd-row.selected:hover{ background: var(--row-selected-hover); }
+
+.sort-head-btn{ display: inline-flex; align-items: center; gap: 4px; }
+.pane-shell.is-narrow .gd-list-head,
+.pane-shell.is-narrow .gd-row{
+  grid-template-columns: 26px minmax(0, 1fr) 74px 72px;
+}
+.pane-shell.is-narrow .col-owner,
+.pane-shell.is-narrow .col-size{ display: none; }
+
+.cb{
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; transition: all .12s;
+  opacity: .35;
+}
+.gd-row:hover .cb, .gd-row.selected .cb, .cb.checked{ opacity: 1; }
+.cb.checked{ background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.file-cell{
+  min-width: 0; display: flex; align-items: center; gap: 10px;
+}
+.file-name-wrap{ min-width: 0; flex: 1; }
+.file-name{
+  font-size: 13px; font-weight: 500; color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 5px;
+}
+.file-name span.txt{ overflow: hidden; text-overflow: ellipsis; }
+.file-sub{
+  font-size: 11px; color: var(--fg-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.col-muted{ font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.owner-pill{ display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.owner-dot{
+  width: 18px; height: 18px; border-radius: 999px; font-size: 9.5px; font-weight: 600;
+  color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.row-actions{
+  display: flex; align-items: center; justify-content: flex-end; gap: 1px;
+}
+.row-actions .hover-only{ opacity: 0; transition: opacity .12s; }
+.gd-row:hover .row-actions .hover-only,
+.gd-row.selected .row-actions .hover-only{ opacity: 1; }
+
+.badge-ctx{
+  font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 5px;
+  background: var(--pill-bg); color: var(--pill-fg); border: 1px solid var(--pill-border); flex: none;
+}
+
+/* Grid View */
+.grid-section-title{
+  font-size: 12px; font-weight: 600; color: var(--fg-muted);
+  margin: 10px 6px 8px;
+}
+.folder-grid{
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; padding: 0 4px;
+}
+.folder-card{
+  height: 46px; padding: 0 10px 0 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid transparent;
+  display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+  transition: background .12s, border-color .12s;
+}
+.folder-card:hover{ background: var(--surface-hover); }
+.folder-card.selected{ background: var(--row-selected); border-color: var(--accent); }
+.folder-card .fc-name{ flex: 1; min-width: 0; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.file-grid{
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; padding: 0 4px;
+}
+.file-card{
+  border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-subtle);
+  padding: 10px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; user-select: none;
+  transition: background .12s, border-color .12s, transform .12s;
+}
+.file-card:hover{ background: var(--surface-hover); }
+.file-card.selected{ background: var(--row-selected); border-color: var(--accent); }
+.file-card-head{ display: flex; align-items: center; gap: 7px; }
+.file-card-name{ flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-thumb{
+  height: 92px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border-subtle);
+  padding: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5px;
+  position: relative;
+}
+.thumb-line{ height: 6px; border-radius: 3px; background: var(--surface-3); }
+.thumb-table{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.thumb-cell{ height: 12px; border-radius: 3px; background: var(--surface-3); }
+.thumb-cell.head{ background: color-mix(in srgb, var(--sheet-green) 24%, transparent); }
+.file-card-foot{ display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--fg-subtle); }
+
+/* Empty State */
+.empty-state{
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 46px 20px; text-align: center; color: var(--fg-muted); gap: 8px;
+}
+.empty-state h4{ margin: 4px 0 0; font-size: 14px; color: var(--fg); }
+.empty-state p{ margin: 0; font-size: 12.5px; max-width: 300px; }
+
+/* ---------- Buttons ---------- */
+.btn{
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12.5px; font-weight: 500; white-space: nowrap;
+  border: 1px solid var(--border-strong); background: transparent; color: var(--fg);
+  transition: background .12s, border-color .12s;
+}
+.btn:hover{ background: var(--surface-hover); }
+.btn-primary{ background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.btn-primary:hover{ background: var(--accent-hover); }
+.btn-tonal{ background: var(--accent-soft); color: var(--accent-soft-fg); border-color: transparent; height: 28px; padding: 0 11px; font-size: 12px; }
+.btn-tonal:hover{ filter: brightness(.95); }
+.btn-danger{ background: var(--danger); color: #fff; border-color: transparent; }
+.btn-danger:hover{ filter: brightness(.92); }
+.btn-ghost{ border-color: transparent; color: var(--accent); }
+.btn-ghost:hover{ background: var(--pill-bg); }
+.btn-sm{ height: 28px; padding: 0 10px; font-size: 12px; }
+
+/* ---------- Larry Agent Context Strip (MCP App ui/update-model-context) ---------- */
+.larry-ctx-bar{
+  flex: none;
+  padding: 7px 12px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.larry-ctx-label{
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600; color: var(--fg-muted); white-space: nowrap;
+}
+.ctx-pills{ display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.ctx-pill{
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 6px 0 8px; border-radius: 999px;
+  background: var(--pill-bg); border: 1px solid var(--pill-border); color: var(--pill-fg);
+  font-size: 11.5px; font-weight: 500; max-width: 210px;
+}
+.ctx-pill span{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx-pill button{
+  width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  color: inherit; opacity: .75;
+}
+.ctx-pill button:hover{ opacity: 1; background: rgba(0,0,0,.08); }
+
+/* ---------- Inspector / Details Drawer ---------- */
+.drawer{
+  position: absolute; top: 0; right: 0; bottom: 0; width: 300px; max-width: 88%;
+  background: var(--surface); border-left: 1px solid var(--border);
+  box-shadow: -8px 0 28px rgba(0,0,0,.14);
+  z-index: 25; display: flex; flex-direction: column;
+  animation: slideIn .18s cubic-bezier(.22,1,.36,1);
+}
+@keyframes slideIn{ from{ transform: translateX(24px); opacity: 0; } to{ transform: translateX(0); opacity: 1; } }
+.drawer-head{
+  flex: none; padding: 12px 12px 10px 14px; border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; gap: 8px;
+}
+.drawer-title{ flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-tabs{
+  flex: none; display: flex; border-bottom: 1px solid var(--border-subtle); padding: 0 10px;
+}
+.drawer-tab{
+  flex: 1; text-align: center; padding: 8px 4px; font-size: 12px; font-weight: 500;
+  color: var(--fg-muted); border-bottom: 2px solid transparent;
+}
+.drawer-tab.active{ color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.drawer-body{ flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+.preview-box{
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2);
+  padding: 12px; font-size: 12px; color: var(--fg-muted); line-height: 1.55;
+}
+.preview-box .pv-title{ font-weight: 600; color: var(--fg); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.meta-grid{ display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 6px 8px; font-size: 12px; }
+.meta-k{ color: var(--fg-subtle); }
+.meta-v{ color: var(--fg); word-break: break-word; }
+.cap-chips{ display: flex; flex-wrap: wrap; gap: 5px; }
+.cap-chip{
+  font-size: 11px; padding: 2px 7px; border-radius: 6px;
+  background: var(--success-bg); color: var(--success); font-weight: 500;
+}
+.comment-item{
+  padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.comment-item.resolved{ opacity: .58; }
+.comment-head{ display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; }
+.comment-author{ font-weight: 600; color: var(--fg); }
+.comment-time{ color: var(--fg-subtle); font-size: 10.5px; }
+.comment-text{ font-size: 12px; color: var(--fg-muted); }
+.comment-form{ display: flex; gap: 6px; margin-top: 4px; }
+.comment-form input{
+  flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 12px; outline: 0;
+}
+.comment-form input:focus{ border-color: var(--accent); }
+
+/* ---------- Floating Menus, Modals & Transfer Tray ---------- */
+.menu-pop{
+  position: absolute; min-width: 212px; max-width: 260px; z-index: 40;
+  background: var(--menu-bg); border-radius: 12px; box-shadow: var(--menu-shadow);
+  padding: 6px; border: 1px solid var(--border-subtle);
+}
+.menu-item{
+  width: 100%; min-height: 32px; padding: 5px 10px; border-radius: 8px;
+  display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--fg);
+}
+.menu-item:hover{ background: var(--surface-hover); }
+.menu-item.danger{ color: var(--danger); }
+.menu-item .m-sub{ margin-left: auto; font-size: 11px; color: var(--fg-subtle); }
+.menu-sep{ height: 1px; background: var(--border-subtle); margin: 4px 6px; }
+.menu-head{ padding: 8px 10px; }
+
+.modal-backdrop{
+  position: absolute; inset: 0; background: var(--scrim); z-index: 45;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal{
+  width: 400px; max-width: 100%; max-height: 88%;
+  background: var(--menu-bg); border-radius: 18px; box-shadow: var(--menu-shadow);
+  border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-head{ padding: 16px 18px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.modal-head h3{ margin: 0; font-size: 15.5px; font-weight: 600; }
+.modal-body{ padding: 6px 18px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.modal-foot{ padding: 10px 18px 14px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-subtle); }
+
+.field-lbl{ font-size: 12px; font-weight: 500; color: var(--fg-muted); margin-bottom: 4px; display: block; }
+.text-input{
+  width: 100%; height: 36px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); outline: 0;
+}
+.text-input:focus{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.select-input{
+  height: 36px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); outline: 0;
+}
+
+.alert-box{
+  padding: 9px 11px; border-radius: 10px; font-size: 12px; line-height: 1.45;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.alert-box.warn{ background: var(--warn-bg); color: var(--warn); }
+.alert-box.danger{ background: var(--danger-bg); color: var(--danger); }
+.alert-box.info{ background: var(--pill-bg); color: var(--pill-fg); }
+
+.format-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.format-opt{
+  padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--surface); display: flex; flex-direction: column; gap: 2px;
+  transition: border-color .12s, background .12s;
+}
+.format-opt:hover{ background: var(--surface-hover); }
+.format-opt.active{ border-color: var(--accent); background: var(--pill-bg); }
+.format-opt strong{ font-size: 13px; }
+.format-opt span{ font-size: 11px; color: var(--fg-subtle); }
+
+.folder-pick-list{ display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
+.folder-pick-item{
+  padding: 8px 10px; border-radius: 10px; display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; border: 1px solid transparent;
+}
+.folder-pick-item:hover{ background: var(--surface-hover); }
+.folder-pick-item.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); font-weight: 600; }
+
+.collab-row{
+  display: flex; align-items: center; gap: 8px; padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.collab-row:last-child{ border-bottom: 0; }
+.collab-info{ flex: 1; min-width: 0; }
+.collab-email{ font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collab-role{ font-size: 11px; color: var(--fg-subtle); }
+
+/* Drag & Drop Overlay */
+.drop-overlay{
+  position: absolute; inset: 8px; z-index: 42; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface) 88%);
+  border: 2px dashed var(--accent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  pointer-events: none;
+}
+.drop-overlay strong{ font-size: 15px; color: var(--accent); }
+.drop-overlay span{ font-size: 12px; color: var(--fg-muted); }
+
+/* Google Drive Bottom-Right Transfer Tray */
+.transfer-tray{
+  position: absolute; right: 14px; bottom: 14px; width: 290px; max-width: calc(100% - 28px);
+  z-index: 35; background: var(--menu-bg); border-radius: 14px;
+  box-shadow: var(--menu-shadow); border: 1px solid var(--border); overflow: hidden;
+}
+.transfer-head{
+  padding: 9px 12px; background: var(--surface-3); display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600;
+}
+.transfer-list{ max-height: 170px; overflow-y: auto; }
+.transfer-item{
+  padding: 8px 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 4px;
+}
+.transfer-row{ display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.transfer-name{ flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.transfer-prog{ height: 3px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.transfer-prog > div{ height: 100%; background: var(--accent); transition: width .16s linear; }
+.transfer-prog.done > div{ background: var(--success); }
+.transfer-path{ font-size: 10.5px; color: var(--fg-subtle); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- OAuth Login Screen ---------- */
+.login-wrap{
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  background: var(--shell-bg);
+}
+.login-card{
+  width: 340px; max-width: 100%;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: 28px 24px 24px; box-shadow: var(--search-shadow);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.login-logo{ display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 4px; }
+.login-logo h2{ margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.scope-seg{
+  display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.scope-seg button{
+  height: 28px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  color: var(--fg-muted); text-align: center; transition: background .12s, color .12s;
+}
+.scope-seg button.active{
+  background: var(--surface); color: var(--fg); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0,0,0,.1);
+}
+.google-btn{
+  width: 100%; height: 40px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-fg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 13.5px; font-weight: 500; transition: background .15s;
+}
+.google-btn:hover{ background: var(--accent-hover); }
+.google-btn-sec{
+  width: 100%; height: 40px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 13.5px; font-weight: 500;
+}
+.google-btn-sec:hover{ background: var(--surface-hover); }
+.loopback-box{
+  padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px; font-size: 12px;
+}
+.pulse-dot{
+  width: 8px; height: 8px; border-radius: 999px; background: var(--accent);
+  display: inline-block; animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse{ 0%,100%{ opacity: .35; transform: scale(.85); } 50%{ opacity: 1; transform: scale(1.15); } }
+
+/* Toast */
+.toast{
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(16px);
+  background: #202124; color: #f8f9fa; padding: 9px 16px; border-radius: 10px;
+  font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 90;
+  max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root[data-theme="dark"] .toast{ background: #e3e3e3; color: #131314; }
+.toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.spin{ animation: spin .85s linear infinite; }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Top Demo Control Harness -->
+<div class="harness" id="harness">
+  <div class="harness-brand">
+    <div class="dock-preview active" id="dockPreview" title="Larry Third Pane Dock Icon (frameless Google Drive 2026)">
+      <svg class="dock-glass" viewBox="0 0 192 192" fill="none">
+        <defs>
+          <mask id="h-gd-gm" width="168" height="154" x="12" y="18" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+            <path fill="#fff" d="M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z"/>
+          </mask>
+        </defs>
+        <g mask="url(#h-gd-gm)">
+          <path fill="currentColor" fill-opacity=".28" d="M206.905 172.02h-91.888l-19.015-32.934 45.944-79.578z"/>
+          <path fill="currentColor" fill-opacity=".16" d="M-14.919 172.006 50.04 59.494v.002L31.032 92.422h38.02L115 172.004l-129.918.001z"/>
+          <path fill="currentColor" fill-opacity=".40" d="M96.007-20.085 141.954 59.5l-19.011 32.928H31.048z"/>
+        </g>
+        <path d="M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z" stroke="currentColor" stroke-opacity=".42" stroke-width="8" stroke-linejoin="round"/>
+      </svg>
+      <svg class="dock-color" viewBox="0 0 192 192" fill="none">
+        <defs>
+          <mask id="h-gd-cm" width="168" height="154" x="12" y="18" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+            <path fill="#fff" d="M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z"/>
+          </mask>
+          <linearGradient id="h-gd-cy" x1="193.6" x2="103.09" y1="165.6" y2="111.21" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="#ffe921"/><stop offset="1" stop-color="#fec700"/></linearGradient>
+          <linearGradient id="h-gd-cb" x1="114.4" x2="15.53" y1="181.61" y2="121.8" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#a9a8ff"/><stop offset=".33" stop-color="#6d97ff"/><stop offset=".48" stop-color="#3186ff"/></linearGradient>
+          <linearGradient id="h-gd-cg" x1="128.88" x2="28.7" y1="37.88" y2="84.64" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#0ebc5f"/><stop offset=".85" stop-color="#78c9ff"/></linearGradient>
+        </defs>
+        <g mask="url(#h-gd-cm)">
+          <path fill="url(#h-gd-cy)" d="M206.905 172.02h-91.888l-19.015-32.934 45.944-79.578z"/>
+          <path fill="url(#h-gd-cb)" d="M-14.919 172.006 50.04 59.494v.002L31.032 92.422h38.02L115 172.004l-129.918.001z"/>
+          <path fill="url(#h-gd-cg)" d="M96.007-20.085 141.954 59.5l-19.011 32.928H31.048z"/>
+        </g>
+      </svg>
+    </div>
+    <span id="hTitle">Larry Agent 第三栏原型</span>
+    <span class="harness-badge">Google Drive MCP App</span>
+  </div>
+  <div class="harness-sep"></div>
+  <div class="harness-group">
+    <span class="harness-lbl" id="hWidthLbl">栏宽</span>
+    <div class="h-seg">
+      <button class="h-btn" data-h="width" data-val="460">460px</button>
+      <button class="h-btn active" data-h="width" data-val="640">640px</button>
+      <button class="h-btn" data-h="width" data-val="840">840px</button>
+    </div>
+  </div>
+  <div class="harness-group">
+    <span class="harness-lbl" id="hStateLbl">状态</span>
+    <div class="h-seg">
+      <button class="h-btn active" data-h="auth" data-val="in" id="hAuthIn">已登录</button>
+      <button class="h-btn" data-h="auth" data-val="out" id="hAuthOut">登录页</button>
+    </div>
+  </div>
+  <div class="harness-right">
+    <div class="h-seg">
+      <button class="h-btn active" data-h="theme" data-val="light" id="hThemeLight">浅色</button>
+      <button class="h-btn" data-h="theme" data-val="dark" id="hThemeDark">深色</button>
+    </div>
+    <div class="h-seg">
+      <button class="h-btn active" data-h="lang" data-val="zh">中文</button>
+      <button class="h-btn" data-h="lang" data-val="en">EN</button>
+    </div>
+  </div>
+</div>
+
+<!-- Simulated Third Pane Stage -->
+<div class="stage">
+  <div class="pane-shell is-narrow" id="paneShell"></div>
+</div>
+
+<input type="file" id="hiddenFileInput" multiple style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= i18n Dictionaries ================= */
+  const STR = {
+    zh: {
+      'h.title': 'Larry Agent 第三栏原型',
+      'h.width': '栏宽',
+      'h.state': '状态',
+      'h.in': '已登录',
+      'h.out': '登录页',
+      'h.light': '浅色',
+      'h.dark': '深色',
+      'brand': 'Drive',
+      'search.placeholder': '在 Drive 中搜索',
+      'nav.new': '新建',
+      'nav.mydrive': '我的云端硬盘',
+      'nav.shared_drives': '共享云端硬盘',
+      'nav.shared': '与我共享',
+      'nav.recent': '最近使用',
+      'nav.starred': '已加星标',
+      'nav.trash': '回收站',
+      'quota.used': '已用 {used}（共 {total}）',
+      'filter.all': '全部',
+      'filter.folder': '文件夹',
+      'filter.doc': '文档',
+      'filter.sheet': '表格',
+      'filter.slide': '幻灯片',
+      'filter.pdf': 'PDF',
+      'filter.image': '图片',
+      'col.name': '名称',
+      'col.owner': '所有者',
+      'col.modified': '修改时间',
+      'col.size': '文件大小',
+      'section.folders': '文件夹',
+      'section.files': '文件',
+      'sort.name': '按名称',
+      'sort.modified': '按修改时间',
+      'sort.size': '按大小',
+      'sel.count': '已选 {n} 项',
+      'act.attach': '引用到 Larry',
+      'act.ask_larry': '让 Larry 分析',
+      'act.download': '下载',
+      'act.export': '导出并下载…',
+      'act.share': '共享与权限',
+      'act.rename': '重命名',
+      'act.move': '移动到…',
+      'act.copy': '创建副本',
+      'act.star': '加星标',
+      'act.unstar': '取消星标',
+      'act.details': '详情与评论',
+      'act.trash': '移至回收站',
+      'act.restore': '还原',
+      'act.delete_forever': '彻底删除',
+      'act.empty_trash': '清空回收站',
+      'act.open_web': '在网页版打开',
+      'new.folder': '新建文件夹',
+      'new.upload': '上传本地文件…',
+      'new.doc': '新建 Google 文档',
+      'new.sheet': '新建 Google 表格',
+      'new.slide': '新建 Google 幻灯片',
+      'trash.banner': '回收站中的项目将在 30 天后永久删除',
+      'empty.folder.t': '此文件夹为空',
+      'empty.folder.d': '将本地文件拖拽到此处，或点击「新建」上传文件。',
+      'empty.search.t': '未找到匹配的文件',
+      'empty.search.d': '试试更换关键词或清除类型筛选。',
+      'empty.trash.t': '回收站为空',
+      'empty.trash.d': '删除的文件会暂时保存在这里，可随时还原。',
+      'drop.title': '松开鼠标即可上传',
+      'drop.sub': '将通过 Resumable Upload 上传至「{folder}」',
+      'ctx.label': '已引用至对话',
+      'ctx.send': '让 Larry 总结',
+      'ctx.clear': '清空',
+      'drawer.details': '详细信息',
+      'drawer.comments': '评论',
+      'drawer.type': '类型',
+      'drawer.size': '大小',
+      'drawer.location': '位置',
+      'drawer.owner': '所有者',
+      'drawer.modified': '修改时间',
+      'drawer.id': 'Drive ID',
+      'drawer.caps': '权限能力',
+      'drawer.preview': '内容预览',
+      'drawer.revisions': '最近版本',
+      'drawer.add_comment': '添加评论…',
+      'drawer.send': '发送',
+      'drawer.resolve': '标记解决',
+      'drawer.resolved': '已解决',
+      'drawer.no_comments': '暂无评论',
+      'modal.cancel': '取消',
+      'modal.confirm': '确定',
+      'modal.save': '保存',
+      'modal.create': '创建',
+      'modal.mkdir.title': '新建文件夹',
+      'modal.mkdir.ph': '未命名文件夹',
+      'modal.rename.title': '重命名',
+      'modal.export.title': '选择导出格式',
+      'modal.export.sub': 'Google 原生文档需导出为通用格式后流式保存至本地：',
+      'modal.export.dir': '保存目录：{dir}',
+      'modal.export.btn': '导出并保存到本地',
+      'modal.move.title': '移动到文件夹',
+      'modal.move.warn': '注意：将该项移出共享文件夹后，原共享文件夹中的协作者将失去访问权限。',
+      'modal.move.btn': '移动到此处',
+      'modal.share.title': '共享「{name}」',
+      'modal.share.add_ph': '输入协作者邮箱，例如 alex@team.io',
+      'modal.share.add': '添加',
+      'modal.share.people': '有访问权限的人员',
+      'modal.share.general': '常规访问权限',
+      'modal.share.restricted': '受限（仅列表中的人员可打开）',
+      'modal.share.anyone': '知道链接的任何人（公开只读）',
+      'modal.share.anyone_warn': '安全提示：开启后任何拿到链接的人都可查看此文件。',
+      'modal.share.copy_link': '复制链接',
+      'modal.empty_trash.title': '永久清空回收站？',
+      'modal.empty_trash.desc': '此操作将永久删除回收站中的 {n} 个项目，无法撤销。',
+      'modal.empty_trash.btn': '永久删除',
+      'role.owner': '所有者',
+      'role.writer': '编辑者',
+      'role.commenter': '评论者',
+      'role.reader': '查看者',
+      'acct.switch': '切换账号',
+      'acct.dl_dir': '下载目录',
+      'acct.signout': '退出登录',
+      'transfer.title': '传输队列（{n}）',
+      'transfer.uploading': '分片上传中…',
+      'transfer.downloading': '流式下载中…',
+      'transfer.done_up': '已上传到云端硬盘',
+      'transfer.done_dl': '已保存：{path}',
+      'login.title': '连接 Google Drive',
+      'login.desc': '在 Larry Agent 第三栏中浏览、上传、下载与管理云端文件，并直接挂载给 Agent 分析。凭据仅保存在本机插件数据目录。',
+      'login.scope_lbl': '授权权限范围（OAuth Scope）',
+      'login.scope_full': '完整云端硬盘 (drive)',
+      'login.scope_full_d': '浏览与管理账号下全部文件（个人/团队自建 OAuth Client 立即可用）',
+      'login.scope_file': '仅应用文件 (drive.file)',
+      'login.scope_file_d': '免 CASA 审核，仅访问本插件创建或挑选的文件',
+      'login.cid_lbl': 'Google OAuth Desktop Client ID',
+      'login.cid_ph': '例如 123456789-xxxx.apps.googleusercontent.com',
+      'login.import_json': '导入示例凭据',
+      'login.btn_oauth': '使用 Google 登录',
+      'login.btn_demo': '进入演示工作台',
+      'login.waiting': '等待浏览器完成授权…',
+      'login.sim_approve': '完成授权',
+      'login.cancel': '取消',
+      'toast.refreshed': '已同步最新 Google Drive 文件列表',
+      'toast.attached': '已调用 ui/update-model-context：挂载「{name}」',
+      'toast.detached': '已从对话上下文移除',
+      'toast.sent_larry': '已调用 ui/message：发送「{msg}」给 Larry Agent',
+      'toast.copied_link': '已复制 Google Drive 分享链接',
+      'toast.moved': '已移动至「{dest}」',
+      'toast.renamed': '已重命名为「{name}」',
+      'toast.copied': '已创建副本「{name}」',
+      'toast.trashed': '已移至回收站',
+      'toast.restored': '已还原「{name}」',
+      'toast.deleted': '已永久删除',
+      'toast.emptied': '回收站已清空',
+      'toast.mkdir': '已创建文件夹「{name}」',
+      'toast.created_doc': '已创建「{name}」',
+      'toast.shared_add': '已授权 {email}（{role}）',
+      'toast.shared_rm': '已移除协作者权限',
+      'toast.open_web': '已调用 ui/open-link 打开网页版 Google Drive',
+      'toast.switched': '已切换账号：{email}',
+      'toast.signed_in': '已登录 Google 账号：{email}',
+      'toast.signed_out': '已退出登录并清除本地会话',
+      'toast.comment_added': '已添加评论',
+      'toast.star_on': '已添加星标',
+      'toast.star_off': '已取消星标',
+      'me': '我',
+      'type.folder': 'Google 文件夹',
+      'type.doc': 'Google 文档',
+      'type.sheet': 'Google 表格',
+      'type.slide': 'Google 幻灯片',
+      'type.pdf': 'PDF 文档',
+      'type.image': 'PNG 图像',
+      'type.zip': 'ZIP 压缩包',
+      'type.md': 'Markdown 文档',
+      'type.video': 'MP4 视频',
+      'type.other': '文件',
+    },
+    en: {
+      'h.title': 'Larry Agent Third Pane Prototype',
+      'h.width': 'Width',
+      'h.state': 'State',
+      'h.in': 'Signed In',
+      'h.out': 'Sign In',
+      'h.light': 'Light',
+      'h.dark': 'Dark',
+      'brand': 'Drive',
+      'search.placeholder': 'Search in Drive',
+      'nav.new': 'New',
+      'nav.mydrive': 'My Drive',
+      'nav.shared_drives': 'Shared drives',
+      'nav.shared': 'Shared with me',
+      'nav.recent': 'Recent',
+      'nav.starred': 'Starred',
+      'nav.trash': 'Trash',
+      'quota.used': '{used} of {total} used',
+      'filter.all': 'All',
+      'filter.folder': 'Folders',
+      'filter.doc': 'Docs',
+      'filter.sheet': 'Sheets',
+      'filter.slide': 'Slides',
+      'filter.pdf': 'PDFs',
+      'filter.image': 'Images',
+      'col.name': 'Name',
+      'col.owner': 'Owner',
+      'col.modified': 'Modified',
+      'col.size': 'Size',
+      'section.folders': 'Folders',
+      'section.files': 'Files',
+      'sort.name': 'Name',
+      'sort.modified': 'Modified',
+      'sort.size': 'Size',
+      'sel.count': '{n} selected',
+      'act.attach': 'Attach to Larry',
+      'act.ask_larry': 'Ask Larry',
+      'act.download': 'Download',
+      'act.export': 'Export & download…',
+      'act.share': 'Share & permissions',
+      'act.rename': 'Rename',
+      'act.move': 'Move to…',
+      'act.copy': 'Make a copy',
+      'act.star': 'Add to Starred',
+      'act.unstar': 'Remove from Starred',
+      'act.details': 'Details & comments',
+      'act.trash': 'Move to trash',
+      'act.restore': 'Restore',
+      'act.delete_forever': 'Delete forever',
+      'act.empty_trash': 'Empty trash',
+      'act.open_web': 'Open in web',
+      'new.folder': 'New folder',
+      'new.upload': 'Upload local files…',
+      'new.doc': 'New Google Doc',
+      'new.sheet': 'New Google Sheet',
+      'new.slide': 'New Google Slides',
+      'trash.banner': 'Items in trash are deleted forever after 30 days',
+      'empty.folder.t': 'This folder is empty',
+      'empty.folder.d': 'Drag local files here, or click New to upload.',
+      'empty.search.t': 'No matching files found',
+      'empty.search.d': 'Try a different keyword or clear the type filter.',
+      'empty.trash.t': 'Trash is empty',
+      'empty.trash.d': 'Deleted items appear here and can be restored.',
+      'drop.title': 'Drop files to upload',
+      'drop.sub': 'Will upload via Resumable Upload into "{folder}"',
+      'ctx.label': 'Attached to chat',
+      'ctx.send': 'Ask Larry to summarize',
+      'ctx.clear': 'Clear',
+      'drawer.details': 'Details',
+      'drawer.comments': 'Comments',
+      'drawer.type': 'Type',
+      'drawer.size': 'Size',
+      'drawer.location': 'Location',
+      'drawer.owner': 'Owner',
+      'drawer.modified': 'Modified',
+      'drawer.id': 'Drive ID',
+      'drawer.caps': 'Capabilities',
+      'drawer.preview': 'Preview',
+      'drawer.revisions': 'Recent revisions',
+      'drawer.add_comment': 'Add a comment…',
+      'drawer.send': 'Post',
+      'drawer.resolve': 'Resolve',
+      'drawer.resolved': 'Resolved',
+      'drawer.no_comments': 'No comments yet',
+      'modal.cancel': 'Cancel',
+      'modal.confirm': 'Confirm',
+      'modal.save': 'Save',
+      'modal.create': 'Create',
+      'modal.mkdir.title': 'New folder',
+      'modal.mkdir.ph': 'Untitled folder',
+      'modal.rename.title': 'Rename',
+      'modal.export.title': 'Choose export format',
+      'modal.export.sub': 'Google Workspace files are exported before streaming to disk:',
+      'modal.export.dir': 'Destination: {dir}',
+      'modal.export.btn': 'Export & save locally',
+      'modal.move.title': 'Move to folder',
+      'modal.move.warn': 'Warning: moving this item out of a shared folder strips access from collaborators on that folder.',
+      'modal.move.btn': 'Move here',
+      'modal.share.title': 'Share "{name}"',
+      'modal.share.add_ph': 'Add collaborator email, e.g. alex@team.io',
+      'modal.share.add': 'Add',
+      'modal.share.people': 'People with access',
+      'modal.share.general': 'General access',
+      'modal.share.restricted': 'Restricted (only listed people can open)',
+      'modal.share.anyone': 'Anyone with the link (public viewer)',
+      'modal.share.anyone_warn': 'Warning: anyone with the link will be able to view this file.',
+      'modal.share.copy_link': 'Copy link',
+      'modal.empty_trash.title': 'Empty trash forever?',
+      'modal.empty_trash.desc': 'This permanently deletes {n} item(s) in Trash and cannot be undone.',
+      'modal.empty_trash.btn': 'Delete forever',
+      'role.owner': 'Owner',
+      'role.writer': 'Editor',
+      'role.commenter': 'Commenter',
+      'role.reader': 'Viewer',
+      'acct.switch': 'Switch account',
+      'acct.dl_dir': 'Download folder',
+      'acct.signout': 'Sign out',
+      'transfer.title': 'Transfers ({n})',
+      'transfer.uploading': 'Chunked resumable upload…',
+      'transfer.downloading': 'Streaming to disk…',
+      'transfer.done_up': 'Uploaded to Google Drive',
+      'transfer.done_dl': 'Saved: {path}',
+      'login.title': 'Connect Google Drive',
+      'login.desc': 'Browse, upload, download, and manage Drive files right in Larry Agent\'s Third Pane, and attach files directly to chat context.',
+      'login.scope_lbl': 'OAuth Permission Scope',
+      'login.scope_full': 'Full Drive (drive)',
+      'login.scope_full_d': 'Browse & manage all account files (instant with your own Desktop OAuth Client)',
+      'login.scope_file': 'App files only (drive.file)',
+      'login.scope_file_d': 'No CASA audit; limited to app-created or picker-selected files',
+      'login.cid_lbl': 'Google OAuth Desktop Client ID',
+      'login.cid_ph': 'e.g. 123456789-xxxx.apps.googleusercontent.com',
+      'login.import_json': 'Load sample credentials',
+      'login.btn_oauth': 'Sign in with Google',
+      'login.btn_demo': 'Open demo workspace',
+      'login.waiting': 'Waiting for browser authorization…',
+      'login.sim_approve': 'Complete sign-in',
+      'login.cancel': 'Cancel',
+      'toast.refreshed': 'Synced latest Google Drive listing',
+      'toast.attached': 'Called ui/update-model-context: attached "{name}"',
+      'toast.detached': 'Removed from chat context',
+      'toast.sent_larry': 'Called ui/message: sent "{msg}" to Larry Agent',
+      'toast.copied_link': 'Copied Google Drive share link',
+      'toast.moved': 'Moved to "{dest}"',
+      'toast.renamed': 'Renamed to "{name}"',
+      'toast.copied': 'Created copy "{name}"',
+      'toast.trashed': 'Moved to trash',
+      'toast.restored': 'Restored "{name}"',
+      'toast.deleted': 'Permanently deleted',
+      'toast.emptied': 'Trash emptied',
+      'toast.mkdir': 'Created folder "{name}"',
+      'toast.created_doc': 'Created "{name}"',
+      'toast.shared_add': 'Granted {role} access to {email}',
+      'toast.shared_rm': 'Removed collaborator',
+      'toast.open_web': 'Called ui/open-link to open Google Drive in browser',
+      'toast.switched': 'Switched account: {email}',
+      'toast.signed_in': 'Signed in as {email}',
+      'toast.signed_out': 'Signed out and cleared local session',
+      'toast.comment_added': 'Comment added',
+      'toast.star_on': 'Added to Starred',
+      'toast.star_off': 'Removed from Starred',
+      'me': 'me',
+      'type.folder': 'Google Folder',
+      'type.doc': 'Google Docs',
+      'type.sheet': 'Google Sheets',
+      'type.slide': 'Google Slides',
+      'type.pdf': 'PDF Document',
+      'type.image': 'PNG Image',
+      'type.zip': 'ZIP Archive',
+      'type.md': 'Markdown File',
+      'type.video': 'MP4 Video',
+      'type.other': 'File',
+    }
+  };
+
+  function t(key, vars){
+    const dict = STR[state.lang] || STR.zh;
+    let s = dict[key] ?? STR.zh[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    return s;
+  }
+  function esc(s){
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function fmtSize(bytes){
+    if (bytes == null) return '—';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  }
+  function fmtTime(ts){
+    const d = new Date(ts);
+    const now = Date.now();
+    const diff = now - ts;
+    if (diff < 60000) return state.lang === 'zh' ? '刚刚' : 'Just now';
+    if (diff < 3600000){
+      const m = Math.floor(diff / 60000);
+      return state.lang === 'zh' ? `${m} 分钟前` : `${m}m ago`;
+    }
+    if (diff < 86400000){
+      const h = Math.floor(diff / 3600000);
+      return state.lang === 'zh' ? `${h} 小时前` : `${h}h ago`;
+    }
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return state.lang === 'zh' ? `${mm}月${dd}日` : `${mm}/${dd}`;
+  }
+
+  /* ================= Inline Google Drive 2026 & Material SVG Icons ================= */
+  let svgUid = 0;
+  const DRIVE_MARK = (size = 24) => {
+    const u = 'gd26_' + (++svgUid);
+    return `<svg width="${size}" height="${size}" viewBox="0 0 192 192" fill="none" aria-hidden="true">
+      <defs>
+        <mask id="${u}_m" width="168" height="154" x="12" y="18" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+          <path fill="#fff" d="M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z"/>
+        </mask>
+        <linearGradient id="${u}_y" x1="193.6" x2="103.09" y1="165.6" y2="111.21" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="#ffe921"/><stop offset="1" stop-color="#fec700"/></linearGradient>
+        <linearGradient id="${u}_b" x1="114.4" x2="15.53" y1="181.61" y2="121.8" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#a9a8ff"/><stop offset=".33" stop-color="#6d97ff"/><stop offset=".48" stop-color="#3186ff"/></linearGradient>
+        <linearGradient id="${u}_g" x1="128.88" x2="28.7" y1="37.88" y2="84.64" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#0ebc5f"/><stop offset=".85" stop-color="#78c9ff"/></linearGradient>
+      </defs>
+      <g mask="url(#${u}_m)">
+        <path fill="url(#${u}_y)" d="M206.905 172.02h-91.888l-19.015-32.934 45.944-79.578z"/>
+        <path fill="url(#${u}_b)" d="M-14.919 172.006 50.04 59.494v.002L31.032 92.422h38.02L115 172.004l-129.918.001z"/>
+        <path fill="url(#${u}_g)" d="M96.007-20.085 141.954 59.5l-19.011 32.928H31.048z"/>
+      </g>
+    </svg>`;
+  };
+
+  const PLUS_4COLOR = (size = 20) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11 4h2v7h-2z" fill="#ea4335"/>
+      <path d="M11 13h2v7h-2z" fill="#34a853"/>
+      <path d="M4 11h7v2H4z" fill="#fbbc04"/>
+      <path d="M13 11h7v2h-7z" fill="#4285f4"/>
+      <rect x="11" y="11" width="2" height="2" fill="#4285f4"/>
+    </svg>`;
+
+  function fileIcon(kind, size = 20, shared = false){
+    switch (kind){
+      case 'folder':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="${shared ? '#1a73e8' : '#5f6368'}"/>
+          ${shared ? '<circle cx="15.5" cy="12" r="1.8" fill="#fff"/><path d="M12.2 16.5c0-1.5 2-2.3 3.3-2.3s3.3.8 3.3 2.3V17h-6.6v-.5z" fill="#fff"/>' : ''}
+        </svg>`;
+      case 'doc':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="2" width="18" height="20" rx="3" fill="#4285f4"/>
+          <path d="M7 8h10v1.8H7zm0 3.6h10v1.8H7zm0 3.6h6.5V17H7z" fill="#fff"/>
+        </svg>`;
+      case 'sheet':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="2" width="18" height="20" rx="3" fill="#0f9d58"/>
+          <path d="M7 8h10v8H7V8zm1.6 1.6v1.8h3.2V9.6H8.6zm4.8 0v1.8h2V9.6h-2zm-4.8 3.2v1.6h3.2v-1.6H8.6zm4.8 0v1.6h2v-1.6h-2z" fill="#fff"/>
+        </svg>`;
+      case 'slide':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="2" width="18" height="20" rx="3" fill="#f4b400"/>
+          <rect x="6.5" y="7.5" width="11" height="9" rx="1.4" fill="#fff"/>
+          <rect x="8.2" y="9.5" width="7.6" height="5" rx=".6" fill="#f4b400" opacity=".45"/>
+        </svg>`;
+      case 'pdf':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="2" width="18" height="20" rx="3" fill="#ea4335"/>
+          <text x="12" y="15.2" text-anchor="middle" font-size="6.8" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">PDF</text>
+        </svg>`;
+      case 'image':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="3" fill="#d93025"/>
+          <circle cx="9" cy="9" r="1.8" fill="#fff"/>
+          <path d="M5.5 17.5l4.2-4.8 3 3.2 2.2-2.4 3.6 4H5.5z" fill="#fff"/>
+        </svg>`;
+      case 'video':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="3" fill="#c5221f"/>
+          <path d="M10 8.5l6 3.5-6 3.5v-7z" fill="#fff"/>
+        </svg>`;
+      case 'zip':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="2" width="18" height="20" rx="3" fill="#5f6368"/>
+          <path d="M11 4h2v2h-2zm0 3h2v2h-2zm0 3h2v2h-2zm-1 3h4v4.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V13z" fill="#fff"/>
+        </svg>`;
+      case 'md':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="2" width="18" height="20" rx="3" fill="#5e35b1"/>
+          <path d="M7 15.5v-7h2l2 2.8 2-2.8h2v7h-1.8v-4.2L11 14.1l-2.2-2.8v4.2H7z" fill="#fff"/>
+        </svg>`;
+      default:
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="2" width="18" height="20" rx="3" fill="#70757a"/>
+          <path d="M7 9h10v1.6H7zm0 3.2h10v1.6H7zm0 3.2h6v1.6H7z" fill="#fff"/>
+        </svg>`;
+    }
+  }
+
+  const IC = {
+    search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+    refresh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
+    list: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    grid: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>',
+    info: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    mydrive: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>',
+    sharedDrives: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="6" rx="2"/><rect x="2" y="13" width="20" height="6" rx="2"/><circle cx="6" cy="8" r="1" fill="currentColor"/><circle cx="6" cy="16" r="1" fill="currentColor"/></svg>',
+    people: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.2 0 4 1.3 4 3.5"/></svg>',
+    clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
+    star: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>',
+    starFill: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbc04"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>',
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
+    cloud: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 8.3 4.5 4.5 0 0 0 6.5 19z"/></svg>',
+    chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+    more: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>',
+    download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>',
+    upload: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 19h16"/></svg>',
+    share: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-2.8 2.5-4.5 6-4.5s6 1.7 6 4.5M19 8v6M16 11h6"/></svg>',
+    rename: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    move: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 11l3 3-3 3M9 14h6"/></svg>',
+    copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    paperclip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 1 1-8.5-8.5l9.2-9.2a4 4 0 1 1 5.6 5.6l-9.2 9.2a2 2 0 1 1-2.8-2.8l8.5-8.5"/></svg>',
+    spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>',
+    check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+    restore: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    ext: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3h7v7M10 14L21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>',
+    sort: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    folderPlus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 10v6M9 13h6"/></svg>',
+    warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.3 3.9L1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+    link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+  };
+
+  /* ================= Seed Data ================= */
+  const ACCOUNTS = [
+    { id: 'acc1', email: 'demo@example.com', name: 'Demo User', initials: 'DU', color: '#1a73e8', usedGb: 9.42, totalGb: 15 },
+    { id: 'acc2', email: 'team@example.com', name: 'Workspace Team', initials: 'WT', color: '#188038', usedGb: 48.6, totalGb: 200 },
+  ];
+
+  const NOW = Date.now();
+  const H = 3600000, D = 86400000;
+
+  function makeSeedItems(){
+    return [
+      // Root folders in My Drive
+      { id: 'f_prod', parentId: 'root', drive: 'mydrive', kind: 'folder', name: '产品与研发', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 2 * H, size: null, starred: true, shared: true, trashed: false,
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'alex@example.com', role: 'writer' }, { email: 'mia@example.com', role: 'reader' }],
+        anyoneLink: false, comments: [] },
+      { id: 'f_design', parentId: 'root', drive: 'mydrive', kind: 'folder', name: '设计资产与图标', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 14 * H, size: null, starred: false, shared: true, trashed: false,
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'luna@example.com', role: 'writer' }], anyoneLink: false, comments: [] },
+      { id: 'f_finance', parentId: 'root', drive: 'mydrive', kind: 'folder', name: '2026 Q4 复盘与预算', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 3 * D, size: null, starred: false, shared: false, trashed: false,
+        permissions: [{ email: 'demo@example.com', role: 'owner' }], anyoneLink: false, comments: [] },
+
+      // Subfolder inside 产品与研发
+      { id: 'f_plugins', parentId: 'f_prod', drive: 'mydrive', kind: 'folder', name: 'Larry Agent 插件架构', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 45 * 60000, size: null, starred: true, shared: true, trashed: false,
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'alex@example.com', role: 'writer' }], anyoneLink: false, comments: [] },
+
+      // Root files in My Drive
+      { id: 'd_roadmap', parentId: 'root', drive: 'mydrive', kind: 'doc', name: 'Larry Agent 插件生态 2026 路线图', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 28 * 60000, size: null, starred: true, shared: true, trashed: false,
+        preview: '1. 第三栏 MCP App 扩展协议升级（支持 aux_pane / sidebar / dockIcon）。\n2. 官方首批生产力插件：GitHub、Google Drive、Notion、Linear。\n3. Google Drive 插件采用 PKCE Loopback OAuth + 流式上传下载通道。',
+        revisions: ['v14 · 今天 16:32 · Demo User', 'v13 · 昨天 21:10 · Alex', 'v12 · 12月24日 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'alex@example.com', role: 'writer' }], anyoneLink: false,
+        comments: [
+          { id: 'c1', author: 'Alex', time: '2 小时前', text: 'Google Drive 导出 Docs 为 Markdown 的功能对 Agent 读长文档特别有用！', resolved: false },
+          { id: 'c2', author: 'Demo User', time: '昨天', text: '已确认 sandbox="allow-scripts" 下由 Node MCP Server 直接落盘下载。', resolved: true },
+        ] },
+      { id: 's_budget', parentId: 'root', drive: 'mydrive', kind: 'sheet', name: 'Q4 API 与云服务成本台账', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 5 * H, size: null, starred: false, shared: true, trashed: false,
+        preview: '工作表：月度汇总 | 模型 Token | Firebase Hosting | CASA 审计预算\n10月: $1,240  |  11月: $1,580  |  12月(预估): $1,820\n备注：若走 drive.file 非敏感范围，可省去年度 CASA 费用。',
+        revisions: ['v8 · 今天 11:40 · Demo User', 'v7 · 12月23日 · Mia'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'mia@example.com', role: 'commenter' }], anyoneLink: false, comments: [] },
+      { id: 'p_pitch', parentId: 'root', drive: 'mydrive', kind: 'slide', name: 'Larry Agent v1.5 发布宣讲 Deck', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 1 * D, size: null, starred: true, shared: false, trashed: false,
+        preview: '共 22 页幻灯片 · 主题：从对话框到第三栏多模态工作台\n核心演示：GitHub + Google Drive 双插件协同工作流。',
+        revisions: ['v5 · 昨天 18:15 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }], anyoneLink: false, comments: [] },
+      { id: 'pdf_spec', parentId: 'root', drive: 'mydrive', kind: 'pdf', name: 'Google_OAuth_CASA_Tier2_Checklist.pdf', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 2 * D, size: 2480120, starred: false, shared: false, trashed: false,
+        preview: 'OWASP ASVS Level 2 安全核查表：包含 OAuth Token 本地加密存储、PKCE S256 强制校验、最小 Scope 声明与凭据吊销流程。',
+        revisions: ['v1 · 12月24日 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }], anyoneLink: false, comments: [] },
+      { id: 'img_mock', parentId: 'f_design', drive: 'mydrive', kind: 'image', name: 'ThirdPane_Drive_Mockup_2x.png', owner: 'Luna', ownerColor: '#a142f4', modified: NOW - 9 * H, size: 1843200, starred: true, shared: true, trashed: false,
+        preview: 'PNG 图像 · 2560 × 1600 · Material 3 浅色/深色双主题视觉稿，含 460px 窄栏自适应布局。',
+        revisions: ['v3 · 今天 08:12 · Luna'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'luna@example.com', role: 'writer' }], anyoneLink: true, comments: [] },
+
+      // Files inside 产品与研发
+      { id: 'md_arch', parentId: 'f_prod', drive: 'mydrive', kind: 'md', name: 'gdrive-mcp-tools-spec.md', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 3 * H, size: 18420, starred: false, shared: true, trashed: false,
+        preview: '# Model Tools (gdrive_*)\n- gdrive_list_files / gdrive_search / gdrive_get_info\n- gdrive_download / gdrive_export\n- gdrive_upload / gdrive_mkdir / gdrive_move / gdrive_share / gdrive_trash',
+        revisions: ['v4 · 今天 14:05 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'alex@example.com', role: 'writer' }], anyoneLink: false, comments: [] },
+      { id: 'zip_gh', parentId: 'f_plugins', drive: 'mydrive', kind: 'zip', name: 'github-0.1.4.zip', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 6 * H, size: 60587, starred: false, shared: true, trashed: false,
+        preview: 'Larry Agent 插件归档包（60.6 KB）：plugin.json、la-plugin.json、mcp_config.json、src/、ui/pane.html、assets/。',
+        revisions: ['v1 · 今天 11:02 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }, { email: 'alex@example.com', role: 'reader' }], anyoneLink: false, comments: [] },
+      { id: 'vid_promo', parentId: 'f_design', drive: 'mydrive', kind: 'video', name: 'larry-agent-promo.mp4', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 4 * D, size: 6534734, starred: false, shared: false, trashed: false,
+        preview: 'MP4 视频 · 1080p 60fps · 00:42 · 第三栏插件交互演示宣传片。',
+        revisions: ['v2 · 12月22日 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }], anyoneLink: false, comments: [] },
+      { id: 'doc_q4', parentId: 'f_finance', drive: 'mydrive', kind: 'doc', name: '2026 Q4 关键里程碑复盘纪要', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 3 * D, size: null, starred: false, shared: false, trashed: false,
+        preview: '核心结论：GitHub 插件零依赖架构大幅降低了安装失败率，下一阶段复用同套框架开发 Google Drive 插件。',
+        revisions: ['v2 · 12月23日 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }], anyoneLink: false, comments: [] },
+
+      // Shared Drive items
+      { id: 'sd_core', parentId: 'sd_root', drive: 'shared_drives', kind: 'folder', name: 'Larry Agent 核心研发盘', owner: 'Team', ownerColor: '#188038', modified: NOW - 4 * H, size: null, starred: false, shared: true, trashed: false,
+        permissions: [{ email: 'team@example.com', role: 'writer' }], anyoneLink: false, comments: [] },
+      { id: 'sd_doc1', parentId: 'sd_core', drive: 'shared_drives', kind: 'doc', name: '插件安全审计与发布规范 v2', owner: 'Alex', ownerColor: '#e37400', modified: NOW - 4 * H, size: null, starred: false, shared: true, trashed: false,
+        preview: '所有官方插件须通过 check-bundle 密钥扫描、i18n 字典校验与 smoke-zip 冒烟测试。',
+        revisions: ['v6 · 今天 12:55 · Alex'],
+        permissions: [{ email: 'team@example.com', role: 'writer' }], anyoneLink: false, comments: [] },
+
+      // Shared with me items
+      { id: 'swm_1', parentId: 'shared_root', drive: 'shared', kind: 'sheet', name: '客户内测反馈追踪表（实时）', owner: 'Mia Chen', ownerColor: '#00897b', modified: NOW - 1.5 * H, size: null, starred: true, shared: true, trashed: false,
+        preview: '共 42 条反馈 · Top 1 诉求：希望在 Larry 第三栏直接浏览并引用 Google Drive 文档。',
+        revisions: ['v19 · 今天 15:30 · Mia Chen'],
+        permissions: [{ email: 'mia@example.com', role: 'owner' }, { email: 'demo@example.com', role: 'writer' }], anyoneLink: false, comments: [] },
+      { id: 'swm_2', parentId: 'shared_root', drive: 'shared', kind: 'pdf', name: 'Enterprise_Deployment_Guide_2026.pdf', owner: 'Alex Wu', ownerColor: '#e37400', modified: NOW - 2 * D, size: 4120400, starred: false, shared: true, trashed: false,
+        preview: '企业私有化部署与 Google Workspace 管理员预授权 OAuth Client 指引。',
+        revisions: ['v2 · 12月24日 · Alex Wu'],
+        permissions: [{ email: 'alex@example.com', role: 'owner' }, { email: 'demo@example.com', role: 'reader' }], anyoneLink: false, comments: [] },
+
+      // Trashed items
+      { id: 'tr_1', parentId: 'root', drive: 'mydrive', kind: 'doc', name: '旧版 OAuth Device Flow 调研草稿（已废弃）', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 6 * D, size: null, starred: false, shared: false, trashed: true,
+        preview: '验证结论：Google Device Flow 不支持 full drive scope，改用 Desktop PKCE Loopback 方案。',
+        revisions: ['v1 · 12月20日 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }], anyoneLink: false, comments: [] },
+      { id: 'tr_2', parentId: 'f_design', drive: 'mydrive', kind: 'image', name: 'old_dock_icon_v1.png', owner: 'me', ownerColor: '#1a73e8', modified: NOW - 7 * D, size: 94210, starred: false, shared: false, trashed: true,
+        preview: '旧版无边框 Dock 图标草稿。',
+        revisions: ['v1 · 12月19日 · Demo User'],
+        permissions: [{ email: 'demo@example.com', role: 'owner' }], anyoneLink: false, comments: [] },
+    ];
+  }
+
+  /* ================= App State ================= */
+  const state = {
+    theme: 'light',
+    lang: 'zh',
+    paneWidth: 640,
+    authed: true,
+    loginStep: 'idle', // idle | loopback
+    loginScope: 'drive', // drive | drive.file
+    clientId: '',
+    accountIdx: 0,
+    downloadDir: '~/Downloads/GoogleDrive',
+    nav: 'mydrive', // mydrive | shared_drives | shared | recent | starred | trash
+    folderId: 'root',
+    viewMode: 'list', // list | grid
+    query: '',
+    typeFilter: 'all',
+    sortBy: 'modified', // name | modified | size
+    sortDir: 'desc',
+    selected: new Set(),
+    attached: new Set(['d_roadmap']),
+    inspectorId: null,
+    inspectorTab: 'details', // details | comments
+    menu: null, // { type, x, y, itemId }
+    modal: null, // { type, itemId, ... }
+    transfers: [], // { id, name, dir: 'up'|'down', pct, done, path }
+    dragOver: false,
+    refreshing: false,
+    items: makeSeedItems(),
+  };
+
+  let nextId = 100;
+  let toastTimer = null;
+
+  function currentAccount(){ return ACCOUNTS[state.accountIdx] || ACCOUNTS[0]; }
+  function getItem(id){ return state.items.find(x => x.id === id); }
+  function isWorkspaceKind(k){ return k === 'doc' || k === 'sheet' || k === 'slide'; }
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function currentFolderName(){
+    if (state.nav === 'mydrive' && state.folderId === 'root') return t('nav.mydrive');
+    if (state.nav === 'shared_drives' && state.folderId === 'sd_root') return t('nav.shared_drives');
+    const f = getItem(state.folderId);
+    return f ? f.name : t('nav.' + state.nav);
+  }
+
+  function getBreadcrumbs(){
+    if (state.query.trim()) {
+      return [{ id: null, label: (state.lang === 'zh' ? '搜索结果：' : 'Search: ') + '"' + state.query.trim() + '"' }];
+    }
+    if (state.nav === 'mydrive'){
+      const trail = [];
+      let cur = state.folderId;
+      while (cur && cur !== 'root'){
+        const it = getItem(cur);
+        if (!it) break;
+        trail.unshift({ id: it.id, label: it.name });
+        cur = it.parentId;
+      }
+      trail.unshift({ id: 'root', label: t('nav.mydrive') });
+      return trail;
+    }
+    if (state.nav === 'shared_drives'){
+      const trail = [];
+      let cur = state.folderId;
+      while (cur && cur !== 'sd_root'){
+        const it = getItem(cur);
+        if (!it) break;
+        trail.unshift({ id: it.id, label: it.name });
+        cur = it.parentId;
+      }
+      trail.unshift({ id: 'sd_root', label: t('nav.shared_drives') });
+      return trail;
+    }
+    return [{ id: null, label: t('nav.' + state.nav) }];
+  }
+
+  function visibleItems(){
+    const q = state.query.trim().toLowerCase();
+    let list = state.items.filter(it => {
+      if (state.nav === 'trash') return it.trashed;
+      if (it.trashed) return false;
+      if (q) return it.name.toLowerCase().includes(q) || (it.preview || '').toLowerCase().includes(q);
+      if (state.nav === 'mydrive') return it.drive === 'mydrive' && it.parentId === state.folderId;
+      if (state.nav === 'shared_drives') return it.drive === 'shared_drives' && it.parentId === state.folderId;
+      if (state.nav === 'shared') return it.drive === 'shared';
+      if (state.nav === 'starred') return it.starred;
+      if (state.nav === 'recent') return it.kind !== 'folder';
+      return true;
+    });
+
+    if (state.typeFilter !== 'all'){
+      list = list.filter(it => it.kind === state.typeFilter);
+    }
+
+    list = list.slice().sort((a, b) => {
+      // Keep folders before files in browse views
+      if (!q && state.nav !== 'recent'){
+        if (a.kind === 'folder' && b.kind !== 'folder') return -1;
+        if (a.kind !== 'folder' && b.kind === 'folder') return 1;
+      }
+      let cmp = 0;
+      if (state.sortBy === 'name') cmp = a.name.localeCompare(b.name, state.lang === 'zh' ? 'zh-CN' : 'en');
+      else if (state.sortBy === 'size') cmp = (a.size || 0) - (b.size || 0);
+      else cmp = a.modified - b.modified;
+      return state.sortDir === 'asc' ? cmp : -cmp;
+    });
+    return list;
+  }
+
+  function getItemPathLabel(it){
+    const parts = [];
+    let cur = it.parentId;
+    while (cur && cur !== 'root' && cur !== 'sd_root' && cur !== 'shared_root'){
+      const p = getItem(cur);
+      if (!p) break;
+      parts.unshift(p.name);
+      cur = p.parentId;
+    }
+    const rootLabel = it.drive === 'shared_drives' ? t('nav.shared_drives') : it.drive === 'shared' ? t('nav.shared') : t('nav.mydrive');
+    parts.unshift(rootLabel);
+    return parts.join(' / ');
+  }
+
+  function isParentShared(parentId){
+    if (!parentId || parentId === 'root') return false;
+    const p = getItem(parentId);
+    return Boolean(p && p.shared);
+  }
+
+  /* ================= Simulated Transfers (Upload / Download) ================= */
+  function startTransfer({ name, dir, path, onDone }){
+    const id = 'tr_' + (++nextId);
+    const entry = { id, name, dir, pct: 8, done: false, path };
+    state.transfers.unshift(entry);
+    if (state.transfers.length > 4) state.transfers.pop();
+    render();
+    const step = () => {
+      const target = state.transfers.find(x => x.id === id);
+      if (!target) return;
+      target.pct = Math.min(100, target.pct + 22 + Math.floor(Math.random() * 20));
+      if (target.pct >= 100){
+        target.pct = 100;
+        target.done = true;
+        if (onDone) onDone();
+        render();
+      } else {
+        render();
+        setTimeout(step, 180);
+      }
+    };
+    setTimeout(step, 160);
+  }
+
+  function inferKindFromName(name){
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') return 'pdf';
+    if (['png','jpg','jpeg','webp','gif','svg'].includes(ext)) return 'image';
+    if (['mp4','mov','webm'].includes(ext)) return 'video';
+    if (['zip','tar','gz','rar','7z'].includes(ext)) return 'zip';
+    if (['md','txt','json','js','ts','mjs','py'].includes(ext)) return 'md';
+    if (['xlsx','csv','tsv'].includes(ext)) return 'sheet';
+    if (['docx','doc'].includes(ext)) return 'doc';
+    if (['pptx','ppt'].includes(ext)) return 'slide';
+    return 'other';
+  }
+
+  function handleLocalFilesUpload(fileList){
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const targetDrive = state.nav === 'shared_drives' ? 'shared_drives' : 'mydrive';
+    const targetParent = (state.nav === 'mydrive' || state.nav === 'shared_drives') ? state.folderId : 'root';
+    if (state.nav !== 'mydrive' && state.nav !== 'shared_drives'){
+      state.nav = 'mydrive';
+      state.folderId = 'root';
+    }
+    for (const f of files){
+      const kind = inferKindFromName(f.name);
+      startTransfer({
+        name: f.name,
+        dir: 'up',
+        path: currentFolderName(),
+        onDone: () => {
+          const item = {
+            id: 'up_' + (++nextId),
+            parentId: targetParent,
+            drive: targetDrive,
+            kind,
+            name: f.name,
+            owner: 'me',
+            ownerColor: currentAccount().color,
+            modified: Date.now(),
+            size: f.size || 48200,
+            starred: false,
+            shared: isParentShared(targetParent),
+            trashed: false,
+            preview: (state.lang === 'zh' ? '通过第三栏 Resumable Upload 上传的本地文件（' : 'Uploaded via Third Pane Resumable Upload (') + fmtSize(f.size || 48200) + ')',
+            revisions: ['v1 · ' + (state.lang === 'zh' ? '刚刚 · ' : 'Just now · ') + currentAccount().name],
+            permissions: [{ email: currentAccount().email, role: 'owner' }],
+            anyoneLink: false,
+            comments: [],
+          };
+          state.items.unshift(item);
+        }
+      });
+    }
+  }
+
+  function triggerDownloadItem(it, exportExt){
+    const baseName = exportExt ? `${it.name}.${exportExt}` : it.name;
+    const destPath = `${state.downloadDir}/${baseName}`;
+    startTransfer({ name: baseName, dir: 'down', path: destPath });
+  }
+
+  /* ================= Rendering ================= */
+  function renderHarness(){
+    document.documentElement.dataset.theme = state.theme;
+    document.documentElement.dataset.lang = state.lang;
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.style.setProperty('--pane-w', state.paneWidth + 'px');
+    document.getElementById('hTitle').textContent = t('h.title');
+    document.getElementById('hWidthLbl').textContent = t('h.width');
+    document.getElementById('hStateLbl').textContent = t('h.state');
+    document.getElementById('hAuthIn').textContent = t('h.in');
+    document.getElementById('hAuthOut').textContent = t('h.out');
+    document.getElementById('hThemeLight').textContent = t('h.light');
+    document.getElementById('hThemeDark').textContent = t('h.dark');
+    document.querySelectorAll('[data-h="width"]').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === state.paneWidth));
+    document.querySelectorAll('[data-h="auth"]').forEach(b => b.classList.toggle('active', (b.dataset.val === 'in') === state.authed));
+    document.querySelectorAll('[data-h="theme"]').forEach(b => b.classList.toggle('active', b.dataset.val === state.theme));
+    document.querySelectorAll('[data-h="lang"]').forEach(b => b.classList.toggle('active', b.dataset.val === state.lang));
+  }
+
+  function renderLogin(){
+    const isLoopback = state.loginStep === 'loopback';
+    return `
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="login-logo">
+            ${DRIVE_MARK(44)}
+            <h2>${esc(t('brand'))}</h2>
+          </div>
+
+          <div class="scope-seg">
+            <button class="${state.loginScope === 'drive' ? 'active' : ''}" data-act="login-scope" data-val="drive">drive</button>
+            <button class="${state.loginScope === 'drive.file' ? 'active' : ''}" data-act="login-scope" data-val="drive.file">drive.file</button>
+          </div>
+
+          <input class="text-input" id="cidInput" value="${esc(state.clientId)}" placeholder="OAuth Client ID">
+
+          ${isLoopback ? `
+            <div class="loopback-box">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:500">
+                <span class="pulse-dot"></span>
+                <span>${esc(t('login.waiting'))}</span>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" style="flex:1" data-act="login-approve">${esc(t('login.sim_approve'))}</button>
+                <button class="btn btn-sm" data-act="login-cancel">${esc(t('login.cancel'))}</button>
+              </div>
+            </div>
+          ` : `
+            <button class="google-btn" data-act="login-start">${esc(t('login.btn_oauth'))}</button>
+            <button class="google-btn-sec" data-act="login-approve">${esc(t('login.btn_demo'))}</button>
+          `}
+        </div>
+      </div>`;
+  }
+
+  function renderNavItems(compact){
+    const trashCount = state.items.filter(x => x.trashed).length;
+    const starCount = state.items.filter(x => !x.trashed && x.starred).length;
+    const items = [
+      { id: 'mydrive', ic: IC.mydrive, label: t('nav.mydrive') },
+      { id: 'shared_drives', ic: IC.sharedDrives, label: t('nav.shared_drives') },
+      { id: 'shared', ic: IC.people, label: t('nav.shared') },
+      { id: 'recent', ic: IC.clock, label: t('nav.recent') },
+      { id: 'starred', ic: IC.star, label: t('nav.starred'), cnt: starCount || '' },
+      { id: 'trash', ic: IC.trash, label: t('nav.trash'), cnt: trashCount || '' },
+    ];
+    if (compact){
+      return `
+        <button class="fab-mini" data-act="open-new-menu">${PLUS_4COLOR(15)}<span>${esc(t('nav.new'))}</span></button>
+        ${items.map(n => `
+          <button class="nav-chip ${state.nav === n.id ? 'active' : ''}" data-act="nav" data-val="${n.id}">
+            ${n.ic}<span>${esc(n.label)}</span>${n.cnt ? `<span style="opacity:.7;font-size:11px">${n.cnt}</span>` : ''}
+          </button>
+        `).join('')}`;
+    }
+    const acct = currentAccount();
+    const pct = Math.min(100, Math.round((acct.usedGb / acct.totalGb) * 100));
+    return `
+      <button class="fab" data-act="open-new-menu">${PLUS_4COLOR(16)}<span>${esc(t('nav.new'))}</span></button>
+      ${items.slice(0, 3).map(n => `
+        <button class="nav-item ${state.nav === n.id ? 'active' : ''}" data-act="nav" data-val="${n.id}">
+          ${n.ic}<span>${esc(n.label)}</span>
+        </button>`).join('')}
+      <div class="nav-div"></div>
+      ${items.slice(3).map(n => `
+        <button class="nav-item ${state.nav === n.id ? 'active' : ''}" data-act="nav" data-val="${n.id}">
+          ${n.ic}<span>${esc(n.label)}</span>${n.cnt ? `<span class="nav-cnt">${n.cnt}</span>` : ''}
+        </button>`).join('')}
+      <div class="quota-card">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg-muted)">${IC.cloud}<span>${state.lang === 'zh' ? '存储空间' : 'Storage'}</span></div>
+        <div class="quota-bar"><div class="quota-fill" style="width:${pct}%"></div></div>
+        <div class="quota-txt">${esc(t('quota.used', { used: acct.usedGb + ' GB', total: acct.totalGb + ' GB' }))}</div>
+      </div>`;
+  }
+
+  function renderFileRow(it){
+    const sel = state.selected.has(it.id);
+    const att = state.attached.has(it.id);
+    const ownerLabel = it.owner === 'me' ? t('me') : it.owner;
+    const ownerInit = it.owner === 'me' ? currentAccount().initials : it.owner.slice(0, 2).toUpperCase();
+    return `
+      <div class="gd-row ${sel ? 'selected' : ''}" data-item-row="${it.id}">
+        <button class="cb ${sel ? 'checked' : ''}" data-act="toggle-select" data-id="${it.id}" aria-label="Select">${sel ? IC.check : ''}</button>
+        <div class="file-cell" data-act="row-click" data-id="${it.id}">
+          ${fileIcon(it.kind, 20, it.shared)}
+          <div class="file-name-wrap">
+            <div class="file-name">
+              <span class="txt">${esc(it.name)}</span>
+              ${it.starred ? IC.starFill : ''}
+              ${it.shared && it.kind !== 'folder' ? `<span style="color:var(--fg-subtle);display:inline-flex" title="${esc(t('act.share'))}">${IC.people}</span>` : ''}
+              ${att ? `<span class="badge-ctx">Larry</span>` : ''}
+            </div>
+            ${state.query.trim() ? `<div class="file-sub">${esc(getItemPathLabel(it))}</div>` : ''}
+          </div>
+        </div>
+        <div class="col-muted col-owner">
+          <span class="owner-pill"><span class="owner-dot" style="background:${it.ownerColor}">${esc(ownerInit)}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(ownerLabel)}</span></span>
+        </div>
+        <div class="col-muted">${esc(fmtTime(it.modified))}</div>
+        <div class="col-muted col-size">${esc(fmtSize(it.size))}</div>
+        <div class="row-actions">
+          ${!it.trashed ? `
+            <button class="icon-btn sm hover-only" data-act="toggle-attach" data-id="${it.id}" title="${esc(t('act.attach'))}">${IC.paperclip}</button>
+            ${it.kind !== 'folder' ? `<button class="icon-btn sm hover-only" data-act="download" data-id="${it.id}" title="${esc(t('act.download'))}">${IC.download}</button>` : ''}
+          ` : `
+            <button class="icon-btn sm hover-only" data-act="restore" data-id="${it.id}" title="${esc(t('act.restore'))}">${IC.restore}</button>
+          `}
+          <button class="icon-btn sm" data-act="open-item-menu" data-id="${it.id}" title="More">${IC.more}</button>
+        </div>
+      </div>`;
+  }
+
+  function renderGridThumb(it){
+    if (it.kind === 'sheet'){
+      return `<div class="file-thumb">
+        <div class="thumb-table">
+          <div class="thumb-cell head"></div><div class="thumb-cell head"></div><div class="thumb-cell head"></div>
+          <div class="thumb-cell"></div><div class="thumb-cell"></div><div class="thumb-cell"></div>
+          <div class="thumb-cell"></div><div class="thumb-cell"></div><div class="thumb-cell"></div>
+        </div>
+      </div>`;
+    }
+    if (it.kind === 'slide'){
+      return `<div class="file-thumb" style="align-items:center">
+        <div style="width:74%;height:12px;border-radius:4px;background:color-mix(in srgb,var(--slide-yellow) 36%,transparent)"></div>
+        <div style="width:52%;height:7px;border-radius:3px;background:var(--surface-3)"></div>
+      </div>`;
+    }
+    if (it.kind === 'image' || it.kind === 'video'){
+      return `<div class="file-thumb" style="align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),color-mix(in srgb,var(--pdf-red) 14%,var(--surface)))">
+        ${fileIcon(it.kind, 32, false)}
+      </div>`;
+    }
+    return `<div class="file-thumb">
+      <div class="thumb-line" style="width:68%;background:color-mix(in srgb,var(--doc-blue) 28%,var(--surface-3))"></div>
+      <div class="thumb-line" style="width:94%"></div>
+      <div class="thumb-line" style="width:86%"></div>
+      <div class="thumb-line" style="width:62%"></div>
+    </div>`;
+  }
+
+  function renderContent(list){
+    if (!list.length){
+      const key = state.query.trim() ? 'search' : state.nav === 'trash' ? 'trash' : 'folder';
+      return `
+        <div class="empty-state">
+          ${fileIcon('folder', 42, false)}
+          <h4>${esc(t(`empty.${key}.t`))}</h4>
+          <p>${esc(t(`empty.${key}.d`))}</p>
+          ${key === 'folder' ? `<button class="btn btn-primary btn-sm" style="margin-top:6px" data-act="trigger-upload">${IC.upload}<span>${esc(t('new.upload'))}</span></button>` : ''}
+        </div>`;
+    }
+
+    if (state.viewMode === 'list'){
+      const allSel = list.length > 0 && list.every(x => state.selected.has(x.id));
+      return `
+        <div class="gd-list-head">
+          <button class="cb ${allSel ? 'checked' : ''}" style="opacity:1" data-act="toggle-select-all" aria-label="Select all">${allSel ? IC.check : ''}</button>
+          <button class="sort-head-btn" data-act="sort" data-val="name">${esc(t('col.name'))}${state.sortBy === 'name' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
+          <div class="col-owner">${esc(t('col.owner'))}</div>
+          <button class="sort-head-btn" data-act="sort" data-val="modified">${esc(t('col.modified'))}${state.sortBy === 'modified' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
+          <button class="sort-head-btn col-size" data-act="sort" data-val="size">${esc(t('col.size'))}${state.sortBy === 'size' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
+          <div></div>
+        </div>
+        ${list.map(renderFileRow).join('')}`;
+    }
+
+    // Grid View
+    const folders = list.filter(x => x.kind === 'folder');
+    const files = list.filter(x => x.kind !== 'folder');
+    let html = '';
+    if (folders.length){
+      html += `<div class="grid-section-title">${esc(t('section.folders'))}</div><div class="folder-grid">` +
+        folders.map(it => `
+          <div class="folder-card ${state.selected.has(it.id) ? 'selected' : ''}" data-item-row="${it.id}" data-act="row-click" data-id="${it.id}">
+            ${fileIcon('folder', 20, it.shared)}
+            <span class="fc-name">${esc(it.name)}</span>
+            ${it.starred ? IC.starFill : ''}
+            <button class="icon-btn sm" data-act="open-item-menu" data-id="${it.id}">${IC.more}</button>
+          </div>`).join('') + '</div>';
+    }
+    if (files.length){
+      html += `<div class="grid-section-title">${esc(t('section.files'))}</div><div class="file-grid">` +
+        files.map(it => `
+          <div class="file-card ${state.selected.has(it.id) ? 'selected' : ''}" data-item-row="${it.id}" data-act="row-click" data-id="${it.id}">
+            <div class="file-card-head">
+              ${fileIcon(it.kind, 18, it.shared)}
+              <span class="file-card-name">${esc(it.name)}</span>
+              <button class="icon-btn sm" data-act="open-item-menu" data-id="${it.id}">${IC.more}</button>
+            </div>
+            ${renderGridThumb(it)}
+            <div class="file-card-foot">
+              <span>${esc(fmtTime(it.modified))}</span>
+              <span>${state.attached.has(it.id) ? '<span class="badge-ctx">Larry</span>' : esc(fmtSize(it.size))}</span>
+            </div>
+          </div>`).join('') + '</div>';
+    }
+    return html;
+  }
+
+  function renderInspector(){
+    if (!state.inspectorId) return '';
+    const it = getItem(state.inspectorId);
+    if (!it) return '';
+    const attached = state.attached.has(it.id);
+    const comments = it.comments || [];
+    return `
+      <div class="drawer">
+        <div class="drawer-head">
+          ${fileIcon(it.kind, 20, it.shared)}
+          <div class="drawer-title">${esc(it.name)}</div>
+          <button class="icon-btn sm" data-act="close-inspector">${IC.close}</button>
+        </div>
+        <div class="drawer-tabs">
+          <button class="drawer-tab ${state.inspectorTab === 'details' ? 'active' : ''}" data-act="inspector-tab" data-val="details">${esc(t('drawer.details'))}</button>
+          <button class="drawer-tab ${state.inspectorTab === 'comments' ? 'active' : ''}" data-act="inspector-tab" data-val="comments">${esc(t('drawer.comments'))} (${comments.length})</button>
+        </div>
+        <div class="drawer-body">
+          ${state.inspectorTab === 'details' ? `
+            <div class="preview-box">
+              <div class="pv-title">${IC.spark}<span>${esc(t('drawer.preview'))}</span></div>
+              <div style="white-space:pre-line">${esc(it.preview || t('type.' + it.kind))}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-tonal" data-act="toggle-attach" data-id="${it.id}">${IC.paperclip}<span>${esc(attached ? t('ctx.clear') : t('act.attach'))}</span></button>
+              ${it.kind !== 'folder' ? `<button class="btn btn-sm" data-act="download" data-id="${it.id}">${IC.download}<span>${esc(t('act.download'))}</span></button>` : ''}
+              <button class="btn btn-sm" data-act="open-share" data-id="${it.id}">${IC.share}<span>${esc(t('act.share'))}</span></button>
+            </div>
+            <div class="meta-grid">
+              <div class="meta-k">${esc(t('drawer.type'))}</div><div class="meta-v">${esc(t('type.' + it.kind))}</div>
+              <div class="meta-k">${esc(t('drawer.size'))}</div><div class="meta-v">${esc(fmtSize(it.size))}</div>
+              <div class="meta-k">${esc(t('drawer.location'))}</div><div class="meta-v">${esc(getItemPathLabel(it))}</div>
+              <div class="meta-k">${esc(t('drawer.owner'))}</div><div class="meta-v">${esc(it.owner === 'me' ? currentAccount().email : it.owner)}</div>
+              <div class="meta-k">${esc(t('drawer.modified'))}</div><div class="meta-v">${esc(fmtTime(it.modified))}</div>
+              <div class="meta-k">${esc(t('drawer.id'))}</div><div class="meta-v"><code>1aB9_${esc(it.id)}_xQ7</code></div>
+            </div>
+            <div>
+              <div class="field-lbl">${esc(t('drawer.caps'))}</div>
+              <div class="cap-chips">
+                <span class="cap-chip">canEdit</span>
+                <span class="cap-chip">canComment</span>
+                <span class="cap-chip">canShare</span>
+                <span class="cap-chip">canDownload</span>
+              </div>
+            </div>
+            ${it.revisions?.length ? `
+              <div>
+                <div class="field-lbl">${esc(t('drawer.revisions'))}</div>
+                <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg-muted)">
+                  ${it.revisions.map(r => `<div>• ${esc(r)}</div>`).join('')}
+                </div>
+              </div>` : ''}
+          ` : `
+            ${comments.length ? comments.map(c => `
+              <div class="comment-item ${c.resolved ? 'resolved' : ''}">
+                <div class="comment-head">
+                  <span class="comment-author">${esc(c.author)}</span>
+                  <span class="comment-time">${esc(c.time)}</span>
+                </div>
+                <div class="comment-text">${esc(c.text)}</div>
+                <div style="display:flex;justify-content:flex-end">
+                  ${c.resolved
+                    ? `<span style="font-size:11px;color:var(--success)">✓ ${esc(t('drawer.resolved'))}</span>`
+                    : `<button class="btn-ghost" style="font-size:11px;padding:2px 6px;border-radius:6px" data-act="resolve-comment" data-id="${it.id}" data-cid="${c.id}">${esc(t('drawer.resolve'))}</button>`}
+                </div>
+              </div>`).join('') : `<div style="text-align:center;padding:24px 0;color:var(--fg-subtle)">${esc(t('drawer.no_comments'))}</div>`}
+            <div class="comment-form">
+              <input id="commentInput" placeholder="${esc(t('drawer.add_comment'))}">
+              <button class="btn btn-primary btn-sm" data-act="add-comment" data-id="${it.id}">${esc(t('drawer.send'))}</button>
+            </div>
+          `}
+        </div>
+      </div>`;
+  }
+
+  function renderContextBar(){
+    const ids = [...state.attached].filter(id => { const it = getItem(id); return it && !it.trashed; });
+    if (!ids.length) return '';
+    return `
+      <div class="larry-ctx-bar">
+        <span class="larry-ctx-label">${IC.paperclip}<span>${esc(t('ctx.label'))}</span></span>
+        <div class="ctx-pills">
+          ${ids.map(id => {
+            const it = getItem(id);
+            return `<span class="ctx-pill">${fileIcon(it.kind, 13, false)}<span>${esc(it.name)}</span><button data-act="toggle-attach" data-id="${id}" aria-label="Remove">${IC.close}</button></span>`;
+          }).join('')}
+        </div>
+        <button class="btn btn-sm btn-ghost" data-act="clear-attached">${esc(t('ctx.clear'))}</button>
+      </div>`;
+  }
+
+  function renderTransferTray(){
+    if (!state.transfers.length) return '';
+    return `
+      <div class="transfer-tray">
+        <div class="transfer-head">
+          <span>${esc(t('transfer.title', { n: state.transfers.length }))}</span>
+          <button class="icon-btn sm" style="width:22px;height:22px" data-act="clear-transfers">${IC.close}</button>
+        </div>
+        <div class="transfer-list">
+          ${state.transfers.map(tr => `
+            <div class="transfer-item">
+              <div class="transfer-row">
+                ${tr.dir === 'up' ? IC.upload : IC.download}
+                <span class="transfer-name">${esc(tr.name)}</span>
+                <span style="font-size:11px;color:${tr.done ? 'var(--success)' : 'var(--fg-subtle)'};font-variant-numeric:tabular-nums">${tr.done ? '✓' : tr.pct + '%'}</span>
+              </div>
+              <div class="transfer-prog ${tr.done ? 'done' : ''}"><div style="width:${tr.pct}%"></div></div>
+              <div class="transfer-path">${esc(tr.done ? (tr.dir === 'up' ? t('transfer.done_up') : t('transfer.done_dl', { path: tr.path })) : (tr.dir === 'up' ? t('transfer.uploading') : t('transfer.downloading')))}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function renderMenu(){
+    if (!state.menu) return '';
+    const m = state.menu;
+    let body = '';
+    if (m.type === 'new'){
+      body = `
+        <button class="menu-item" data-act="open-mkdir">${IC.folderPlus}<span>${esc(t('new.folder'))}</span></button>
+        <button class="menu-item" data-act="trigger-upload">${IC.upload}<span>${esc(t('new.upload'))}</span></button>
+        <div class="menu-sep"></div>
+        <button class="menu-item" data-act="create-doc" data-kind="doc">${fileIcon('doc', 16)}<span>${esc(t('new.doc'))}</span></button>
+        <button class="menu-item" data-act="create-doc" data-kind="sheet">${fileIcon('sheet', 16)}<span>${esc(t('new.sheet'))}</span></button>
+        <button class="menu-item" data-act="create-doc" data-kind="slide">${fileIcon('slide', 16)}<span>${esc(t('new.slide'))}</span></button>`;
+    } else if (m.type === 'account'){
+      const acct = currentAccount();
+      const pct = Math.round((acct.usedGb / acct.totalGb) * 100);
+      body = `
+        <div class="menu-head">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span class="avatar" style="width:34px;height:34px;font-size:13px;background:${acct.color}">${esc(acct.initials)}</span>
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:13px">${esc(acct.name)}</div>
+              <div style="font-size:11.5px;color:var(--fg-subtle);overflow:hidden;text-overflow:ellipsis">${esc(acct.email)}</div>
+            </div>
+          </div>
+          <div class="quota-bar" style="margin-top:10px"><div class="quota-fill" style="width:${pct}%"></div></div>
+          <div style="font-size:11px;color:var(--fg-muted)">${esc(t('quota.used', { used: acct.usedGb + ' GB', total: acct.totalGb + ' GB' }))}</div>
+        </div>
+        <div class="menu-sep"></div>
+        <div style="padding:4px 10px;font-size:11px;color:var(--fg-subtle)">${esc(t('acct.dl_dir'))}: <code>${esc(state.downloadDir)}</code></div>
+        <div class="menu-sep"></div>
+        ${ACCOUNTS.map((a, idx) => `
+          <button class="menu-item" data-act="switch-account" data-val="${idx}">
+            <span class="avatar" style="width:20px;height:20px;font-size:10px;background:${a.color}">${esc(a.initials)}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis">${esc(a.email)}</span>
+            ${idx === state.accountIdx ? `<span class="m-sub" style="color:var(--accent)">✓</span>` : ''}
+          </button>`).join('')}
+        <div class="menu-sep"></div>
+        <button class="menu-item danger" data-act="signout">${IC.close}<span>${esc(t('acct.signout'))}</span></button>`;
+    } else if (m.type === 'item'){
+      const it = getItem(m.itemId);
+      if (!it) return '';
+      if (it.trashed){
+        body = `
+          <button class="menu-item" data-act="restore" data-id="${it.id}">${IC.restore}<span>${esc(t('act.restore'))}</span></button>
+          <button class="menu-item danger" data-act="delete-forever" data-id="${it.id}">${IC.trash}<span>${esc(t('act.delete_forever'))}</span></button>`;
+      } else {
+        const ws = isWorkspaceKind(it.kind);
+        body = `
+          <button class="menu-item" data-act="toggle-attach" data-id="${it.id}">${IC.paperclip}<span>${esc(t('act.attach'))}</span></button>
+          <div class="menu-sep"></div>
+          ${it.kind !== 'folder' ? `<button class="menu-item" data-act="download" data-id="${it.id}">${IC.download}<span>${esc(ws ? t('act.export') : t('act.download'))}</span></button>` : ''}
+          <button class="menu-item" data-act="open-share" data-id="${it.id}">${IC.share}<span>${esc(t('act.share'))}</span></button>
+          <button class="menu-item" data-act="open-rename" data-id="${it.id}">${IC.rename}<span>${esc(t('act.rename'))}</span></button>
+          <button class="menu-item" data-act="open-move" data-id="${it.id}">${IC.move}<span>${esc(t('act.move'))}</span></button>
+          ${it.kind !== 'folder' ? `<button class="menu-item" data-act="copy-item" data-id="${it.id}">${IC.copy}<span>${esc(t('act.copy'))}</span></button>` : ''}
+          <button class="menu-item" data-act="toggle-star" data-id="${it.id}">${it.starred ? IC.starFill : IC.star}<span>${esc(it.starred ? t('act.unstar') : t('act.star'))}</span></button>
+          <button class="menu-item" data-act="open-inspector" data-id="${it.id}">${IC.info}<span>${esc(t('act.details'))}</span></button>
+          <button class="menu-item" data-act="open-web" data-id="${it.id}">${IC.ext}<span>${esc(t('act.open_web'))}</span></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" data-act="trash-item" data-id="${it.id}">${IC.trash}<span>${esc(t('act.trash'))}</span></button>`;
+      }
+    }
+    return `<div class="menu-pop" style="left:${m.x}px;top:${m.y}px">${body}</div>`;
+  }
+
+  function renderModal(){
+    if (!state.modal) return '';
+    const m = state.modal;
+    let inner = '';
+    if (m.type === 'mkdir'){
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.mkdir.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${IC.close}</button></div>
+        <div class="modal-body">
+          <input class="text-input" id="modalTextInput" value="${esc(m.value || '')}" placeholder="${esc(t('modal.mkdir.ph'))}">
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button>
+          <button class="btn btn-primary" data-act="confirm-mkdir">${esc(t('modal.create'))}</button>
+        </div>`;
+    } else if (m.type === 'rename'){
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.rename.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${IC.close}</button></div>
+        <div class="modal-body">
+          <input class="text-input" id="modalTextInput" value="${esc(m.value || '')}">
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button>
+          <button class="btn btn-primary" data-act="confirm-rename">${esc(t('modal.save'))}</button>
+        </div>`;
+    } else if (m.type === 'export'){
+      const it = getItem(m.itemId);
+      const opts = it.kind === 'doc'
+        ? [{ ext: 'pdf', label: 'PDF (.pdf)', sub: '适合归档与打印' }, { ext: 'docx', label: 'Word (.docx)', sub: '可本地编辑' }, { ext: 'md', label: 'Markdown (.md)', sub: '最适合 Larry Agent 阅读' }, { ext: 'html', label: 'HTML (.html)', sub: '保留排版结构' }]
+        : it.kind === 'sheet'
+        ? [{ ext: 'xlsx', label: 'Excel (.xlsx)', sub: '保留多工作表与公式' }, { ext: 'csv', label: 'CSV (.csv)', sub: '适合数据分析脚本' }, { ext: 'tsv', label: 'TSV (.tsv)', sub: '制表符分隔' }, { ext: 'pdf', label: 'PDF (.pdf)', sub: '静态报表导出' }]
+        : [{ ext: 'pdf', label: 'PDF (.pdf)', sub: '通用演示稿' }, { ext: 'pptx', label: 'PowerPoint (.pptx)', sub: '可本地编辑幻灯片' }, { ext: 'txt', label: 'Plain Text (.txt)', sub: '提取讲稿纯文本' }];
+      const picked = m.format || opts[0].ext;
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.export.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${IC.close}</button></div>
+        <div class="modal-body">
+          <div style="font-size:12.5px;color:var(--fg-muted)">${esc(t('modal.export.sub'))}</div>
+          <div class="format-grid">
+            ${opts.map(o => `
+              <button class="format-opt ${picked === o.ext ? 'active' : ''}" data-act="pick-export-fmt" data-val="${o.ext}">
+                <strong>${esc(o.label)}</strong>
+                <span>${esc(o.sub)}</span>
+              </button>`).join('')}
+          </div>
+          <div class="alert-box info">${IC.download}<span>${esc(t('modal.export.dir', { dir: state.downloadDir }))}</span></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button>
+          <button class="btn btn-primary" data-act="confirm-export">${esc(t('modal.export.btn'))}</button>
+        </div>`;
+    } else if (m.type === 'move'){
+      const ids = m.ids || [m.itemId];
+      const folders = [
+        { id: 'root', name: t('nav.mydrive'), shared: false },
+        ...state.items.filter(x => x.kind === 'folder' && !x.trashed && x.drive === 'mydrive' && !ids.includes(x.id))
+      ];
+      const destId = m.destId || 'root';
+      const leavingShared = ids.some(id => {
+        const it = getItem(id);
+        return it && isParentShared(it.parentId) && !isParentShared(destId) && it.parentId !== destId;
+      });
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.move.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${IC.close}</button></div>
+        <div class="modal-body">
+          <div class="folder-pick-list">
+            ${folders.map(f => `
+              <button class="folder-pick-item ${destId === f.id ? 'active' : ''}" data-act="pick-move-dest" data-val="${f.id}">
+                ${fileIcon('folder', 18, f.shared)}
+                <span>${esc(f.name)}</span>
+              </button>`).join('')}
+          </div>
+          ${leavingShared ? `<div class="alert-box warn">${IC.warn}<span>${esc(t('modal.move.warn'))}</span></div>` : ''}
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button>
+          <button class="btn btn-primary" data-act="confirm-move">${esc(t('modal.move.btn'))}</button>
+        </div>`;
+    } else if (m.type === 'share'){
+      const it = getItem(m.itemId);
+      const perms = it.permissions || [];
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.share.title', { name: it.name }))}</h3><button class="icon-btn sm" data-act="close-modal">${IC.close}</button></div>
+        <div class="modal-body">
+          <div style="display:flex;gap:6px">
+            <input class="text-input" id="shareEmailInput" placeholder="${esc(t('modal.share.add_ph'))}" style="flex:1">
+            <select class="select-input" id="shareRoleSelect">
+              <option value="reader">${esc(t('role.reader'))}</option>
+              <option value="commenter">${esc(t('role.commenter'))}</option>
+              <option value="writer">${esc(t('role.writer'))}</option>
+            </select>
+            <button class="btn btn-primary" data-act="add-collab" data-id="${it.id}">${esc(t('modal.share.add'))}</button>
+          </div>
+          <div>
+            <div class="field-lbl">${esc(t('modal.share.people'))}</div>
+            ${perms.map(p => `
+              <div class="collab-row">
+                <span class="owner-dot" style="background:#5f6368;width:26px;height:26px;font-size:11px">${esc(p.email.slice(0,2).toUpperCase())}</span>
+                <div class="collab-info">
+                  <div class="collab-email">${esc(p.email)}</div>
+                  <div class="collab-role">${esc(t('role.' + p.role))}</div>
+                </div>
+                ${p.role !== 'owner' ? `<button class="icon-btn sm" data-act="rm-collab" data-id="${it.id}" data-email="${esc(p.email)}" title="Remove">${IC.close}</button>` : ''}
+              </div>`).join('')}
+          </div>
+          <div>
+            <div class="field-lbl">${esc(t('modal.share.general'))}</div>
+            <select class="select-input" style="width:100%" id="generalAccessSelect" data-id="${it.id}">
+              <option value="restricted" ${!it.anyoneLink ? 'selected' : ''}>${esc(t('modal.share.restricted'))}</option>
+              <option value="anyone" ${it.anyoneLink ? 'selected' : ''}>${esc(t('modal.share.anyone'))}</option>
+            </select>
+            ${it.anyoneLink ? `<div class="alert-box warn" style="margin-top:8px">${IC.warn}<span>${esc(t('modal.share.anyone_warn'))}</span></div>` : ''}
+          </div>
+        </div>
+        <div class="modal-foot" style="justify-content:space-between">
+          <button class="btn" data-act="copy-link" data-id="${it.id}">${IC.link}<span>${esc(t('modal.share.copy_link'))}</span></button>
+          <button class="btn btn-primary" data-act="close-modal">${esc(t('modal.confirm'))}</button>
+        </div>`;
+    } else if (m.type === 'empty_trash'){
+      const n = state.items.filter(x => x.trashed).length;
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.empty_trash.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${IC.close}</button></div>
+        <div class="modal-body">
+          <div class="alert-box danger">${IC.warn}<span>${esc(t('modal.empty_trash.desc', { n }))}</span></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button>
+          <button class="btn btn-danger" data-act="confirm-empty-trash">${esc(t('modal.empty_trash.btn'))}</button>
+        </div>`;
+    }
+    return `<div class="modal-backdrop" data-act="modal-backdrop"><div class="modal">${inner}</div></div>`;
+  }
+
+  function render(){
+    renderHarness();
+    const shell = document.getElementById('paneShell');
+    const isNarrow = state.paneWidth < 680;
+    shell.classList.toggle('is-narrow', isNarrow);
+
+    if (!state.authed){
+      shell.innerHTML = renderLogin();
+      return;
+    }
+
+    const acct = currentAccount();
+    const list = visibleItems();
+    const crumbs = getBreadcrumbs();
+    const selIds = [...state.selected].filter(id => list.some(x => x.id === id));
+
+    const filters = [
+      { id: 'all', label: t('filter.all') },
+      { id: 'folder', label: t('filter.folder') },
+      { id: 'doc', label: t('filter.doc') },
+      { id: 'sheet', label: t('filter.sheet') },
+      { id: 'slide', label: t('filter.slide') },
+      { id: 'pdf', label: t('filter.pdf') },
+      { id: 'image', label: t('filter.image') },
+    ];
+
+    // Preserve search focus & caret if active
+    const hadSearchFocus = document.activeElement && document.activeElement.id === 'driveSearch';
+    const caretPos = hadSearchFocus ? document.activeElement.selectionStart : null;
+
+    shell.innerHTML = `
+      <!-- Top Google Drive Header -->
+      <div class="gd-header">
+        <button class="gd-brand" data-act="nav" data-val="mydrive">
+          ${DRIVE_MARK(22)}
+          <span>${esc(t('brand'))}</span>
+        </button>
+        <div class="gd-search">
+          <span style="color:var(--fg-muted);display:inline-flex">${IC.search}</span>
+          <input id="driveSearch" value="${esc(state.query)}" placeholder="${esc(t('search.placeholder'))}">
+          ${state.query ? `<button class="icon-btn sm" data-act="clear-search">${IC.close}</button>` : ''}
+        </div>
+        <div class="gd-hdr-actions">
+          <button class="icon-btn" data-act="refresh" title="Refresh"><span class="${state.refreshing ? 'spin' : ''}" style="display:inline-flex">${IC.refresh}</span></button>
+          <button class="icon-btn" data-act="toggle-view" title="${state.viewMode === 'list' ? 'Grid view' : 'List view'}">${state.viewMode === 'list' ? IC.grid : IC.list}</button>
+          <button class="icon-btn ${state.inspectorId ? 'active' : ''}" data-act="toggle-inspector" title="${esc(t('act.details'))}">${IC.info}</button>
+          <button class="avatar-btn" data-act="open-account-menu" title="${esc(acct.email)}">
+            <span class="avatar" style="background:${acct.color}">${esc(acct.initials)}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Nav Strip (Narrow Third Pane) -->
+      <div class="compact-nav">${renderNavItems(true)}</div>
+
+      <!-- Main Body -->
+      <div class="gd-body">
+        <aside class="gd-sidebar">${renderNavItems(false)}</aside>
+
+        <main class="gd-main">
+          <div class="gd-toolbar">
+            <div class="gd-toolbar-row">
+              <div class="breadcrumbs">
+                ${crumbs.map((c, idx) => `
+                  ${idx > 0 ? `<span class="crumb-sep">${IC.chevRight}</span>` : ''}
+                  <button class="crumb ${idx === crumbs.length - 1 ? 'current' : ''}" ${c.id ? `data-act="crumb" data-id="${c.id}"` : ''}>${esc(c.label)}</button>
+                `).join('')}
+              </div>
+              <button class="f-chip" data-act="cycle-sort" title="Sort">${IC.sort}<span>${esc(t('sort.' + state.sortBy))}</span></button>
+            </div>
+            <div class="filter-row">
+              ${filters.map(f => `
+                <button class="f-chip ${state.typeFilter === f.id ? 'active' : ''}" data-act="type-filter" data-val="${f.id}">${esc(f.label)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${selIds.length ? `
+            <div class="sel-bar">
+              <button class="icon-btn sm" data-act="clear-selection">${IC.close}</button>
+              <span class="sel-cnt">${esc(t('sel.count', { n: selIds.length }))}</span>
+              ${state.nav !== 'trash' ? `
+                <button class="btn btn-tonal" data-act="batch-attach">${IC.paperclip}<span>${esc(t('act.attach'))}</span></button>
+                <button class="icon-btn sm" data-act="batch-download" title="${esc(t('act.download'))}">${IC.download}</button>
+                <button class="icon-btn sm" data-act="batch-move" title="${esc(t('act.move'))}">${IC.move}</button>
+                <button class="icon-btn sm" data-act="batch-trash" title="${esc(t('act.trash'))}">${IC.trash}</button>
+              ` : `
+                <button class="btn btn-tonal" data-act="batch-restore">${IC.restore}<span>${esc(t('act.restore'))}</span></button>
+              `}
+            </div>` : ''}
+
+          ${state.nav === 'trash' && list.length ? `
+            <div class="trash-banner">
+              <span>${esc(t('trash.banner'))}</span>
+              <button class="btn btn-sm" data-act="open-empty-trash">${esc(t('act.empty_trash'))}</button>
+            </div>` : ''}
+
+          <div class="gd-content">${renderContent(list)}</div>
+
+          ${renderContextBar()}
+          ${renderInspector()}
+        </main>
+      </div>
+
+      ${state.dragOver ? `
+        <div class="drop-overlay">
+          ${IC.upload}
+          <strong>${esc(t('drop.title'))}</strong>
+          <span>${esc(t('drop.sub', { folder: currentFolderName() }))}</span>
+        </div>` : ''}
+
+      ${renderTransferTray()}
+      ${renderMenu()}
+      ${renderModal()}
+    `;
+
+    if (hadSearchFocus){
+      const inp = document.getElementById('driveSearch');
+      if (inp){ inp.focus(); if (caretPos != null) inp.setSelectionRange(caretPos, caretPos); }
+    }
+    if (state.modal && (state.modal.type === 'mkdir' || state.modal.type === 'rename')){
+      const inp = document.getElementById('modalTextInput');
+      if (inp && document.activeElement !== inp){ inp.focus(); inp.select(); }
+    }
+  }
+
+  /* ================= Positioning Helpers ================= */
+  function openAnchoredMenu(type, anchorEl, extra = {}){
+    const shellRect = document.getElementById('paneShell').getBoundingClientRect();
+    const r = anchorEl.getBoundingClientRect();
+    const menuW = 228;
+    const menuH = type === 'item' ? 330 : 250;
+    let x = r.left - shellRect.left;
+    if (x + menuW > shellRect.width - 8) x = Math.max(8, r.right - shellRect.left - menuW);
+    let y = r.bottom - shellRect.top + 4;
+    if (y + menuH > shellRect.height - 8) y = Math.max(8, r.top - shellRect.top - Math.min(menuH, 240));
+    state.menu = { type, x: Math.round(x), y: Math.round(y), ...extra };
+    render();
+  }
+
+  /* ================= Event Handling ================= */
+  let lastClickId = null, lastClickTs = 0;
+
+  document.addEventListener('click', (e) => {
+    // Harness controls
+    const hBtn = e.target.closest('[data-h]');
+    if (hBtn){
+      const kind = hBtn.dataset.h, val = hBtn.dataset.val;
+      if (kind === 'width') state.paneWidth = Number(val);
+      else if (kind === 'theme') state.theme = val;
+      else if (kind === 'lang') state.lang = val;
+      else if (kind === 'auth'){ state.authed = val === 'in'; state.loginStep = 'idle'; }
+      state.menu = null;
+      render();
+      return;
+    }
+
+    const el = e.target.closest('[data-act]');
+    if (!el){
+      if (state.menu && !e.target.closest('.menu-pop')){ state.menu = null; render(); }
+      return;
+    }
+
+    const act = el.dataset.act;
+    const id = el.dataset.id;
+    const val = el.dataset.val;
+
+    // Close menu on most clicks
+    const keepMenu = act === 'open-new-menu' || act === 'open-account-menu' || act === 'open-item-menu';
+    if (!keepMenu) state.menu = null;
+
+    switch (act){
+      /* Login flow */
+      case 'login-scope':
+        state.loginScope = val; render(); break;
+      case 'fill-sample-cid':
+        state.clientId = '104829174620-larrydesktop8a2f.apps.googleusercontent.com';
+        render(); break;
+      case 'login-start':
+        state.loginStep = 'loopback'; render(); break;
+      case 'login-cancel':
+        state.loginStep = 'idle'; render(); break;
+      case 'login-approve':
+        state.authed = true; state.loginStep = 'idle';
+        toast(t('toast.signed_in', { email: currentAccount().email }));
+        render(); break;
+
+      /* Navigation */
+      case 'nav':
+        state.nav = val;
+        state.query = '';
+        state.selected.clear();
+        state.inspectorId = null;
+        if (val === 'mydrive') state.folderId = 'root';
+        else if (val === 'shared_drives') state.folderId = 'sd_root';
+        render(); break;
+      case 'crumb':
+        state.folderId = id;
+        state.selected.clear();
+        render(); break;
+      case 'clear-search':
+        state.query = ''; render(); break;
+      case 'type-filter':
+        state.typeFilter = val; render(); break;
+      case 'sort':
+        if (state.sortBy === val) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        else { state.sortBy = val; state.sortDir = val === 'name' ? 'asc' : 'desc'; }
+        render(); break;
+      case 'cycle-sort': {
+        const order = ['modified', 'name', 'size'];
+        state.sortBy = order[(order.indexOf(state.sortBy) + 1) % order.length];
+        state.sortDir = state.sortBy === 'name' ? 'asc' : 'desc';
+        render(); break;
+      }
+      case 'refresh':
+        state.refreshing = true; render();
+        setTimeout(() => { state.refreshing = false; render(); toast(t('toast.refreshed')); }, 650);
+        break;
+      case 'toggle-view':
+        state.viewMode = state.viewMode === 'list' ? 'grid' : 'list'; render(); break;
+      case 'toggle-inspector':
+        if (state.inspectorId) state.inspectorId = null;
+        else {
+          const firstSel = [...state.selected][0] || visibleItems()[0]?.id || null;
+          state.inspectorId = firstSel;
+        }
+        render(); break;
+      case 'close-inspector':
+        state.inspectorId = null; render(); break;
+      case 'inspector-tab':
+        state.inspectorTab = val; render(); break;
+
+      /* Selection & Row clicks */
+      case 'toggle-select':
+        e.stopPropagation();
+        if (state.selected.has(id)) state.selected.delete(id);
+        else state.selected.add(id);
+        render(); break;
+      case 'toggle-select-all': {
+        const list = visibleItems();
+        const allSel = list.every(x => state.selected.has(x.id));
+        if (allSel) state.selected.clear();
+        else list.forEach(x => state.selected.add(x.id));
+        render(); break;
+      }
+      case 'clear-selection':
+        state.selected.clear(); render(); break;
+      case 'row-click': {
+        if (e.target.closest('button')) return;
+        const it = getItem(id);
+        if (!it) return;
+        const now = Date.now();
+        const isDbl = lastClickId === id && (now - lastClickTs) < 420;
+        lastClickId = id; lastClickTs = now;
+        if (isDbl){
+          if (it.kind === 'folder' && !it.trashed){
+            state.folderId = it.id;
+            state.query = '';
+            state.selected.clear();
+            state.inspectorId = null;
+            render();
+          } else {
+            state.inspectorId = it.id;
+            state.inspectorTab = 'details';
+            render();
+          }
+        } else {
+          state.selected.clear();
+          state.selected.add(id);
+          if (state.inspectorId) state.inspectorId = id;
+          render();
+        }
+        break;
+      }
+
+      /* Menus */
+      case 'open-new-menu':
+        if (state.menu?.type === 'new'){ state.menu = null; render(); }
+        else openAnchoredMenu('new', el);
+        break;
+      case 'open-account-menu':
+        if (state.menu?.type === 'account'){ state.menu = null; render(); }
+        else openAnchoredMenu('account', el);
+        break;
+      case 'open-item-menu':
+        e.stopPropagation();
+        if (state.menu?.type === 'item' && state.menu.itemId === id){ state.menu = null; render(); }
+        else openAnchoredMenu('item', el, { itemId: id });
+        break;
+
+      /* Account */
+      case 'switch-account':
+        state.accountIdx = Number(val);
+        toast(t('toast.switched', { email: currentAccount().email }));
+        render(); break;
+      case 'signout':
+        state.authed = false; state.loginStep = 'idle';
+        toast(t('toast.signed_out'));
+        render(); break;
+
+      /* Larry Context & Messaging */
+      case 'toggle-attach': {
+        e.stopPropagation();
+        const it = getItem(id);
+        if (!it) break;
+        if (state.attached.has(id)){ state.attached.delete(id); toast(t('toast.detached')); }
+        else { state.attached.add(id); toast(t('toast.attached', { name: it.name })); }
+        render(); break;
+      }
+      case 'batch-attach':
+        state.selected.forEach(sid => state.attached.add(sid));
+        toast(t('toast.attached', { name: state.selected.size + (state.lang === 'zh' ? ' 个文件' : ' files') }));
+        render(); break;
+      case 'clear-attached':
+        state.attached.clear();
+        toast(t('toast.detached'));
+        render(); break;
+
+      /* Create & Upload */
+      case 'trigger-upload':
+        document.getElementById('hiddenFileInput').click();
+        break;
+      case 'open-mkdir':
+        state.modal = { type: 'mkdir', value: t('modal.mkdir.ph') };
+        render(); break;
+      case 'confirm-mkdir': {
+        const name = (document.getElementById('modalTextInput')?.value || '').trim();
+        if (!name) break;
+        const targetDrive = state.nav === 'shared_drives' ? 'shared_drives' : 'mydrive';
+        const targetParent = (state.nav === 'mydrive' || state.nav === 'shared_drives') ? state.folderId : 'root';
+        state.items.unshift({
+          id: 'fld_' + (++nextId), parentId: targetParent, drive: targetDrive, kind: 'folder',
+          name, owner: 'me', ownerColor: currentAccount().color, modified: Date.now(), size: null,
+          starred: false, shared: isParentShared(targetParent), trashed: false,
+          permissions: [{ email: currentAccount().email, role: 'owner' }], anyoneLink: false, comments: []
+        });
+        state.modal = null;
+        toast(t('toast.mkdir', { name }));
+        render(); break;
+      }
+      case 'create-doc': {
+        const kind = el.dataset.kind;
+        const defaults = { doc: state.lang === 'zh' ? '未命名文档' : 'Untitled Document', sheet: state.lang === 'zh' ? '未命名表格' : 'Untitled Spreadsheet', slide: state.lang === 'zh' ? '未命名演示文稿' : 'Untitled Presentation' };
+        const name = defaults[kind] + ' ' + String(++nextId).slice(-2);
+        const targetDrive = state.nav === 'shared_drives' ? 'shared_drives' : 'mydrive';
+        const targetParent = (state.nav === 'mydrive' || state.nav === 'shared_drives') ? state.folderId : 'root';
+        const item = {
+          id: 'ws_' + nextId, parentId: targetParent, drive: targetDrive, kind, name,
+          owner: 'me', ownerColor: currentAccount().color, modified: Date.now(), size: null,
+          starred: false, shared: isParentShared(targetParent), trashed: false,
+          preview: state.lang === 'zh' ? '新建空白 Google Workspace 文档，可在网页版继续协同编辑。' : 'New blank Google Workspace file.',
+          revisions: ['v1 · ' + (state.lang === 'zh' ? '刚刚' : 'Just now')],
+          permissions: [{ email: currentAccount().email, role: 'owner' }], anyoneLink: false, comments: []
+        };
+        state.items.unshift(item);
+        toast(t('toast.created_doc', { name }));
+        render(); break;
+      }
+
+      /* Download & Export */
+      case 'download': {
+        e.stopPropagation();
+        const it = getItem(id);
+        if (!it || it.kind === 'folder') break;
+        if (isWorkspaceKind(it.kind)){
+          state.modal = { type: 'export', itemId: id, format: it.kind === 'sheet' ? 'xlsx' : 'pdf' };
+          render();
+        } else {
+          triggerDownloadItem(it, null);
+        }
+        break;
+      }
+      case 'pick-export-fmt':
+        if (state.modal){ state.modal.format = val; render(); }
+        break;
+      case 'confirm-export': {
+        const it = getItem(state.modal?.itemId);
+        if (it) triggerDownloadItem(it, state.modal.format || 'pdf');
+        state.modal = null; render(); break;
+      }
+      case 'batch-download': {
+        const files = [...state.selected].map(getItem).filter(x => x && x.kind !== 'folder');
+        files.forEach(f => triggerDownloadItem(f, isWorkspaceKind(f.kind) ? (f.kind === 'sheet' ? 'xlsx' : 'pdf') : null));
+        break;
+      }
+      case 'clear-transfers':
+        state.transfers = []; render(); break;
+
+      /* Rename, Copy, Move, Star, Trash */
+      case 'open-rename': {
+        const it = getItem(id);
+        if (it){ state.modal = { type: 'rename', itemId: id, value: it.name }; render(); }
+        break;
+      }
+      case 'confirm-rename': {
+        const name = (document.getElementById('modalTextInput')?.value || '').trim();
+        const it = getItem(state.modal?.itemId);
+        if (it && name){ it.name = name; it.modified = Date.now(); toast(t('toast.renamed', { name })); }
+        state.modal = null; render(); break;
+      }
+      case 'copy-item': {
+        const it = getItem(id);
+        if (!it) break;
+        const copyName = (state.lang === 'zh' ? '副本 - ' : 'Copy of ') + it.name;
+        state.items.unshift({ ...it, id: 'cp_' + (++nextId), name: copyName, modified: Date.now(), starred: false, comments: [] });
+        toast(t('toast.copied', { name: copyName }));
+        render(); break;
+      }
+      case 'open-move':
+        state.modal = { type: 'move', ids: [id], destId: 'root' };
+        render(); break;
+      case 'batch-move':
+        state.modal = { type: 'move', ids: [...state.selected], destId: 'root' };
+        render(); break;
+      case 'pick-move-dest':
+        if (state.modal){ state.modal.destId = val; render(); }
+        break;
+      case 'confirm-move': {
+        const destId = state.modal?.destId || 'root';
+        const destName = destId === 'root' ? t('nav.mydrive') : (getItem(destId)?.name || destId);
+        (state.modal?.ids || []).forEach(mid => {
+          const it = getItem(mid);
+          if (it){ it.parentId = destId; it.drive = 'mydrive'; it.modified = Date.now(); }
+        });
+        state.selected.clear();
+        state.modal = null;
+        toast(t('toast.moved', { dest: destName }));
+        render(); break;
+      }
+      case 'toggle-star': {
+        const it = getItem(id);
+        if (it){ it.starred = !it.starred; toast(t(it.starred ? 'toast.star_on' : 'toast.star_off')); render(); }
+        break;
+      }
+      case 'trash-item': {
+        const it = getItem(id);
+        if (it){ it.trashed = true; state.selected.delete(id); state.attached.delete(id); if (state.inspectorId === id) state.inspectorId = null; toast(t('toast.trashed')); render(); }
+        break;
+      }
+      case 'batch-trash':
+        state.selected.forEach(sid => { const it = getItem(sid); if (it) it.trashed = true; state.attached.delete(sid); });
+        state.selected.clear();
+        toast(t('toast.trashed'));
+        render(); break;
+      case 'restore': {
+        const it = getItem(id);
+        if (it){ it.trashed = false; toast(t('toast.restored', { name: it.name })); render(); }
+        break;
+      }
+      case 'batch-restore':
+        state.selected.forEach(sid => { const it = getItem(sid); if (it) it.trashed = false; });
+        state.selected.clear();
+        toast(t('toast.restored', { name: '' }));
+        render(); break;
+      case 'delete-forever':
+        state.items = state.items.filter(x => x.id !== id);
+        state.selected.delete(id);
+        toast(t('toast.deleted'));
+        render(); break;
+      case 'open-empty-trash':
+        state.modal = { type: 'empty_trash' }; render(); break;
+      case 'confirm-empty-trash':
+        state.items = state.items.filter(x => !x.trashed);
+        state.selected.clear();
+        state.modal = null;
+        toast(t('toast.emptied'));
+        render(); break;
+
+      /* Share & Permissions */
+      case 'open-share':
+        state.modal = { type: 'share', itemId: id }; render(); break;
+      case 'add-collab': {
+        const email = (document.getElementById('shareEmailInput')?.value || '').trim();
+        const role = document.getElementById('shareRoleSelect')?.value || 'reader';
+        const it = getItem(id);
+        if (it && email && email.includes('@')){
+          it.permissions = it.permissions || [];
+          const hit = it.permissions.find(p => p.email.toLowerCase() === email.toLowerCase());
+          if (hit) hit.role = role;
+          else it.permissions.push({ email, role });
+          it.shared = true;
+          toast(t('toast.shared_add', { email, role: t('role.' + role) }));
+          render();
+        }
+        break;
+      }
+      case 'rm-collab': {
+        const it = getItem(id);
+        const email = el.dataset.email;
+        if (it){
+          it.permissions = (it.permissions || []).filter(p => p.email !== email);
+          if (it.permissions.length <= 1 && !it.anyoneLink) it.shared = false;
+          toast(t('toast.shared_rm'));
+          render();
+        }
+        break;
+      }
+      case 'copy-link':
+        toast(t('toast.copied_link'));
+        break;
+
+      /* Inspector & Comments */
+      case 'open-inspector':
+        state.inspectorId = id; state.inspectorTab = 'details'; render(); break;
+      case 'add-comment': {
+        const inp = document.getElementById('commentInput');
+        const text = (inp?.value || '').trim();
+        const it = getItem(id);
+        if (it && text){
+          it.comments = it.comments || [];
+          it.comments.push({ id: 'c_' + (++nextId), author: currentAccount().name, time: state.lang === 'zh' ? '刚刚' : 'Just now', text, resolved: false });
+          toast(t('toast.comment_added'));
+          render();
+        }
+        break;
+      }
+      case 'resolve-comment': {
+        const it = getItem(id);
+        const cid = el.dataset.cid;
+        const c = it?.comments?.find(x => x.id === cid);
+        if (c){ c.resolved = true; render(); }
+        break;
+      }
+      case 'open-web':
+        toast(t('toast.open_web'));
+        break;
+
+      /* Modal close */
+      case 'close-modal':
+        state.modal = null; render(); break;
+      case 'modal-backdrop':
+        if (e.target === el){ state.modal = null; render(); }
+        break;
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target?.id === 'driveSearch'){
+      state.query = e.target.value;
+      render();
+    } else if (e.target?.id === 'cidInput'){
+      state.clientId = e.target.value;
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target?.id === 'hiddenFileInput'){
+      handleLocalFilesUpload(e.target.files);
+      e.target.value = '';
+    } else if (e.target?.id === 'generalAccessSelect'){
+      const it = getItem(e.target.dataset.id);
+      if (it){
+        it.anyoneLink = e.target.value === 'anyone';
+        it.shared = it.anyoneLink || (it.permissions?.length || 0) > 1;
+        render();
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape'){
+      if (state.modal){ state.modal = null; render(); }
+      else if (state.menu){ state.menu = null; render(); }
+      else if (state.inspectorId){ state.inspectorId = null; render(); }
+    } else if (e.key === 'Enter'){
+      if (e.target?.id === 'modalTextInput'){
+        if (state.modal?.type === 'mkdir') document.querySelector('[data-act="confirm-mkdir"]')?.click();
+        else if (state.modal?.type === 'rename') document.querySelector('[data-act="confirm-rename"]')?.click();
+      } else if (e.target?.id === 'commentInput'){
+        document.querySelector('[data-act="add-comment"]')?.click();
+      }
+    }
+  });
+
+  /* Drag and drop local files onto Third Pane */
+  const shell = document.getElementById('paneShell');
+  let dragDepth = 0;
+  shell.addEventListener('dragenter', (e) => {
+    if (!state.authed) return;
+    e.preventDefault();
+    dragDepth++;
+    if (!state.dragOver){ state.dragOver = true; render(); }
+  });
+  shell.addEventListener('dragover', (e) => {
+    if (!state.authed) return;
+    e.preventDefault();
+  });
+  shell.addEventListener('dragleave', (e) => {
+    if (!state.authed) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0 && state.dragOver){ state.dragOver = false; render(); }
+  });
+  shell.addEventListener('drop', (e) => {
+    if (!state.authed) return;
+    e.preventDefault();
+    dragDepth = 0;
+    state.dragOver = false;
+    handleLocalFilesUpload(e.dataTransfer?.files);
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

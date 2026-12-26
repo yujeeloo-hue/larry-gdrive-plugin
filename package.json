@@ -1,0 +1,17 @@
+{
+  "name": "larry-gdrive-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Google Drive plugin for Larry Agent: Google Drive-style Third Pane UI (browse, search, upload, download/export, share, comments) and Drive MCP tools with Desktop OAuth 2.0 PKCE Loopback sign-in.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "check": "node scripts/check-bundle.mjs",
+    "pack": "node scripts/pack.mjs",
+    "verify:archive": "node scripts/verify-archive.mjs",
+    "smoke:zip": "node scripts/smoke-zip.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

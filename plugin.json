@@ -1,0 +1,37 @@
+{
+  "name": "gdrive",
+  "displayName": "Google Drive",
+  "version": "0.1.0",
+  "description": "Browse, search, upload, download, export, and manage Google Drive files inside Larry Agent's Third Pane with Desktop OAuth 2.0 PKCE sign-in and full Drive MCP tools.",
+  "author": {
+    "name": "YouYeeOpenSource"
+  },
+  "homepage": "https://github.com/yujeeloo-hue/larry-gdrive-plugin",
+  "logo": "assets/logo.svg",
+  "languages": ["en", "zh"],
+  "suggestedPrompts": [
+    "列出我 Google Drive 最近修改的文件",
+    "在云端硬盘中搜索包含 Q4 预算的表格并导出为 CSV",
+    "把当前工作区的报告上传到 Google Drive 并查看共享权限"
+  ],
+  "i18n": {
+    "en": {
+      "displayName": "Google Drive",
+      "description": "Browse, search, upload, download, export, and manage Google Drive files inside Larry Agent's Third Pane with Desktop OAuth 2.0 PKCE sign-in and full Drive MCP tools.",
+      "suggestedPrompts": [
+        "List my recently modified Google Drive files",
+        "Search my Drive for Q4 budget spreadsheets and export as CSV",
+        "Upload a local report to Google Drive and inspect its sharing permissions"
+      ]
+    },
+    "zh": {
+      "displayName": "Google Drive",
+      "description": "在 Larry Agent 第三栏中以 Google Drive 风格浏览、搜索、上传、下载、导出与管理云端文件，支持 Desktop OAuth 2.0 PKCE 登录与完整 Drive MCP 工具。",
+      "suggestedPrompts": [
+        "列出我 Google Drive 最近修改的文件",
+        "在云端硬盘中搜索包含 Q4 预算的表格并导出为 CSV",
+        "把当前工作区的报告上传到 Google Drive 并查看共享权限"
+      ]
+    }
+  }
+}

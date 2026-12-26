@@ -1,0 +1,2755 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Drive · Larry Agent</title>
+<style>
+:root{
+  --font-ui: "Google Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ---------- Google Drive Material 3 Light Theme ---------- */
+:root, :root[data-theme="light"]{
+  color-scheme: light;
+  --shell-bg: #f8fafd;
+  --surface: #ffffff;
+  --surface-2: #f0f4f9;
+  --surface-3: #e9eef6;
+  --surface-hover: #edf2fa;
+  --row-hover: #f1f5fb;
+  --row-selected: #c2e7ff;
+  --row-selected-hover: #b3dffb;
+  --fg: #1f1f1f;
+  --fg-muted: #444746;
+  --fg-subtle: #747775;
+  --border: #e0e3eb;
+  --border-subtle: #ebeff5;
+  --border-strong: #c4c7c5;
+  --accent: #0b57d0;
+  --accent-hover: #0842a0;
+  --accent-fg: #ffffff;
+  --accent-soft: #d3e3fd;
+  --accent-soft-fg: #041e49;
+  --nav-active-bg: #c2e7ff;
+  --nav-active-fg: #001d35;
+  --fab-bg: #ffffff;
+  --fab-hover: #edf1fa;
+  --fab-shadow: 0 1px 2px rgba(60,64,67,.18);
+  --search-bg: #e9eef6;
+  --search-focus: #ffffff;
+  --search-shadow: 0 1px 3px rgba(60,64,67,.22), 0 1px 2px rgba(60,64,67,.1);
+  --menu-bg: #ffffff;
+  --menu-shadow: 0 2px 8px 2px rgba(60,64,67,.14), 0 1px 2px rgba(60,64,67,.24);
+  --danger: #b3261e;
+  --danger-bg: #fce8e6;
+  --warn: #b06000;
+  --warn-bg: #fef7e0;
+  --success: #137333;
+  --success-bg: #e6f4ea;
+  --pill-bg: #edf2fc;
+  --pill-border: #c2d7fa;
+  --pill-fg: #0b57d0;
+  --scrim: rgba(15, 23, 42, .36);
+  --doc-blue: #4285f4;
+  --sheet-green: #0f9d58;
+  --slide-yellow: #f4b400;
+  --pdf-red: #ea4335;
+  --sk-a: #e9eef6;
+  --sk-b: #f4f7fb;
+}
+
+/* ---------- Google Drive Material 3 Dark Theme ---------- */
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --shell-bg: #1b1b1b;
+  --surface: #131314;
+  --surface-2: #1e1f20;
+  --surface-3: #282a2c;
+  --surface-hover: #2a2b2d;
+  --row-hover: #212224;
+  --row-selected: #004a77;
+  --row-selected-hover: #00578c;
+  --fg: #e3e3e3;
+  --fg-muted: #c4c7c5;
+  --fg-subtle: #8e918f;
+  --border: #333537;
+  --border-subtle: #252729;
+  --border-strong: #5e5e5e;
+  --accent: #a8c7fa;
+  --accent-hover: #d3e3fd;
+  --accent-fg: #062e6f;
+  --accent-soft: #0842a0;
+  --accent-soft-fg: #d3e3fd;
+  --nav-active-bg: #004a77;
+  --nav-active-fg: #c2e7ff;
+  --fab-bg: #282a2c;
+  --fab-hover: #35373a;
+  --fab-shadow: 0 1px 3px rgba(0,0,0,.45);
+  --search-bg: #282a2c;
+  --search-focus: #333537;
+  --search-shadow: 0 2px 8px rgba(0,0,0,.45);
+  --menu-bg: #282a2c;
+  --menu-shadow: 0 4px 16px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+  --danger: #f2b8b5;
+  --danger-bg: rgba(242,184,181,.14);
+  --warn: #fdd663;
+  --warn-bg: rgba(253,214,99,.14);
+  --success: #81c995;
+  --success-bg: rgba(129,201,149,.14);
+  --pill-bg: rgba(168,199,250,.14);
+  --pill-border: rgba(168,199,250,.32);
+  --pill-fg: #a8c7fa;
+  --scrim: rgba(0, 0, 0, .58);
+  --doc-blue: #669df6;
+  --sheet-green: #5bb974;
+  --slide-yellow: #fcc934;
+  --pdf-red: #f28b82;
+  --sk-a: #232528;
+  --sk-b: #1a1c1e;
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+html, body{ margin:0; padding:0; width:100%; height:100%; overflow:hidden; }
+body{
+  font: 13px/1.45 var(--font-ui);
+  background: var(--shell-bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea{ font: inherit; color: inherit; }
+button{ background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+svg{ flex: none; display: block; }
+code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surface-3); padding: 1px 5px; border-radius: 5px; }
+
+#app{
+  width: 100%; height: 100%; min-height: 0;
+  background: var(--shell-bg);
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---------- Google Drive Header ---------- */
+.gd-header{
+  flex: none;
+  height: 54px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--shell-bg);
+}
+.gd-brand{
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px;
+  color: var(--fg); font-size: 16px; font-weight: 500; letter-spacing: -.01em; flex: none;
+}
+.gd-brand:hover{ background: var(--surface-hover); }
+.gd-search{
+  flex: 1; min-width: 0; height: 36px; padding: 0 6px 0 12px;
+  border-radius: 999px; background: var(--search-bg);
+  display: flex; align-items: center; gap: 8px;
+  transition: background .15s, box-shadow .15s;
+}
+.gd-search:focus-within{
+  background: var(--search-focus);
+  box-shadow: var(--search-shadow);
+}
+.gd-search input{
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  font-size: 13px; color: var(--fg);
+}
+.gd-search input::placeholder{ color: var(--fg-subtle); }
+.gd-hdr-actions{ display: flex; align-items: center; gap: 2px; flex: none; }
+
+.icon-btn{
+  width: 30px; height: 30px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--fg-muted); transition: background .12s, color .12s;
+  position: relative;
+}
+.icon-btn:hover{ background: var(--surface-hover); color: var(--fg); }
+.icon-btn.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); }
+.icon-btn.sm{ width: 26px; height: 26px; }
+
+.avatar-btn{
+  width: 30px; height: 30px; border-radius: 999px; margin-left: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px; transition: background .12s;
+}
+.avatar-btn:hover{ background: var(--surface-hover); }
+.avatar{
+  width: 26px; height: 26px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 600; font-size: 11.5px; user-select: none; flex: none;
+  position: relative; overflow: hidden;
+}
+.avatar img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* ---------- Narrow Compact Nav Strip (< 640px) ---------- */
+.compact-nav{
+  flex: none;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.compact-nav::-webkit-scrollbar{ display: none; }
+#app.is-narrow .compact-nav{ display: flex; }
+#app.is-narrow .gd-sidebar{ display: none; }
+
+/* Aligned New button & nav pills — exact 30px height and 999px pill radius */
+.fab-mini{
+  height: 30px; padding: 0 11px 0 9px; border-radius: 999px;
+  background: var(--fab-bg); color: var(--fg);
+  border: 1px solid var(--border); box-shadow: var(--fab-shadow);
+  display: inline-flex; align-items: center; gap: 5px;
+  font-weight: 500; font-size: 12px; line-height: 1;
+  flex: none; transition: background .12s, border-color .12s;
+}
+.fab-mini:hover{ background: var(--fab-hover); border-color: var(--border-strong); }
+
+.nav-chip{
+  height: 30px; padding: 0 11px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; line-height: 1; color: var(--fg-muted); white-space: nowrap; flex: none;
+  transition: background .12s, color .12s;
+}
+.nav-chip:hover{ background: var(--surface-hover); color: var(--fg); }
+.nav-chip.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); font-weight: 600; }
+
+/* ---------- Body (Sidebar + Main Card) ---------- */
+.gd-body{
+  flex: 1; min-height: 0;
+  display: flex;
+  padding: 0 10px 10px;
+  gap: 8px;
+  position: relative;
+}
+#app.is-narrow .gd-body{ padding: 0 8px 8px; }
+
+/* Wide Left Rail (>= 640px) — New button height aligned with nav items (34px) */
+.gd-sidebar{
+  width: 178px; flex: none;
+  display: flex; flex-direction: column;
+  padding: 2px 2px 4px;
+  overflow-y: auto;
+}
+.fab{
+  width: 100%; height: 34px; padding: 0 12px; margin: 0 0 8px;
+  border-radius: 999px;
+  background: var(--fab-bg); color: var(--fg);
+  border: 1px solid var(--border); box-shadow: var(--fab-shadow);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 500; line-height: 1;
+  transition: background .12s, border-color .12s;
+}
+.fab:hover{ background: var(--fab-hover); border-color: var(--border-strong); }
+
+.nav-item{
+  width: 100%; height: 34px; padding: 0 12px; border-radius: 999px;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--fg-muted); font-size: 13px; line-height: 1;
+  transition: background .12s, color .12s;
+}
+.nav-item:hover{ background: var(--surface-hover); color: var(--fg); }
+.nav-item.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); font-weight: 600; }
+.nav-div{ height: 1px; background: var(--border-subtle); margin: 8px 10px; }
+
+.quota-card{ margin-top: auto; padding: 10px 10px 4px; }
+.quota-bar{ height: 4px; border-radius: 999px; background: var(--surface-3); overflow: hidden; margin: 6px 0 5px; }
+.quota-fill{ height: 100%; border-radius: 999px; background: var(--accent); transition: width .3s ease; }
+.quota-txt{ font-size: 11.5px; color: var(--fg-muted); }
+
+/* Main Rounded Card */
+.gd-main{
+  flex: 1; min-width: 0; min-height: 0;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Breadcrumb & Filter Toolbar */
+.gd-toolbar{
+  flex: none;
+  padding: 10px 14px 6px;
+  display: flex; flex-direction: column; gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.gd-toolbar-row{ display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.breadcrumbs{
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.breadcrumbs::-webkit-scrollbar{ display: none; }
+.crumb{
+  padding: 4px 8px; border-radius: 999px; font-size: 14px; font-weight: 500;
+  color: var(--fg-muted); white-space: nowrap; transition: background .12s, color .12s;
+}
+.crumb:hover{ background: var(--surface-hover); color: var(--fg); }
+.crumb.current{ color: var(--fg); font-weight: 600; }
+.crumb-sep{ color: var(--fg-subtle); flex: none; }
+
+.filter-row{
+  display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filter-row::-webkit-scrollbar{ display: none; }
+.f-chip{
+  height: 26px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; color: var(--fg-muted); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.f-chip:hover{ background: var(--surface-hover); color: var(--fg); }
+.f-chip.active{ background: var(--nav-active-bg); border-color: transparent; color: var(--nav-active-fg); font-weight: 500; }
+
+/* Batch Selection Bar */
+.sel-bar{
+  flex: none;
+  margin: 8px 12px 0;
+  height: 36px; padding: 0 8px 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 4px;
+}
+.sel-cnt{ font-size: 12.5px; font-weight: 600; padding: 0 8px 0 4px; white-space: nowrap; }
+
+.trash-banner{
+  flex: none;
+  margin: 8px 12px 0; padding: 8px 12px; border-radius: 10px;
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12px; color: var(--fg-muted);
+}
+
+/* ---------- File List & Grid ---------- */
+.gd-content{ flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 12px; }
+.gd-list-head{
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 78px 74px 62px 76px;
+  align-items: center; gap: 6px;
+  padding: 6px 8px; font-size: 11.5px; font-weight: 600; color: var(--fg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky; top: 0; background: var(--surface); z-index: 4;
+}
+.gd-row{
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 78px 74px 62px 76px;
+  align-items: center; gap: 6px;
+  min-height: 44px; padding: 5px 8px; border-radius: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer; transition: background .1s; user-select: none;
+}
+.gd-row:last-child{ border-bottom: 0; }
+.gd-row:hover{ background: var(--row-hover); }
+.gd-row.selected{ background: var(--row-selected); border-bottom-color: transparent; }
+.gd-row.selected:hover{ background: var(--row-selected-hover); }
+
+.sort-head-btn{ display: inline-flex; align-items: center; gap: 4px; }
+#app.is-narrow .gd-list-head,
+#app.is-narrow .gd-row{ grid-template-columns: 24px minmax(0, 1fr) 72px 70px; }
+#app.is-narrow .col-owner,
+#app.is-narrow .col-size{ display: none; }
+
+.cb{
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; transition: all .12s; opacity: .35;
+}
+.gd-row:hover .cb, .gd-row.selected .cb, .cb.checked{ opacity: 1; }
+.cb.checked{ background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.file-cell{ min-width: 0; display: flex; align-items: center; gap: 10px; }
+.file-name-wrap{ min-width: 0; flex: 1; }
+.file-name{
+  font-size: 13px; font-weight: 500; color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 5px;
+}
+.file-name span.txt{ overflow: hidden; text-overflow: ellipsis; }
+.col-muted{ font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.owner-pill{ display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.owner-dot{
+  width: 18px; height: 18px; border-radius: 999px; font-size: 9.5px; font-weight: 600;
+  color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.row-actions{ display: flex; align-items: center; justify-content: flex-end; gap: 1px; }
+.row-actions .hover-only{ opacity: 0; transition: opacity .12s; }
+.gd-row:hover .row-actions .hover-only,
+.gd-row.selected .row-actions .hover-only{ opacity: 1; }
+
+.badge-ctx{
+  font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 5px;
+  background: var(--pill-bg); color: var(--pill-fg); border: 1px solid var(--pill-border); flex: none;
+}
+
+/* Grid View */
+.grid-section-title{ font-size: 12px; font-weight: 600; color: var(--fg-muted); margin: 10px 6px 8px; }
+.folder-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; padding: 0 4px; }
+.folder-card{
+  height: 44px; padding: 0 10px 0 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid transparent;
+  display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none;
+  transition: background .12s, border-color .12s;
+}
+.folder-card:hover{ background: var(--surface-hover); }
+.folder-card.selected{ background: var(--row-selected); border-color: var(--accent); }
+.folder-card .fc-name{ flex: 1; min-width: 0; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.file-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; padding: 0 4px; }
+.file-card{
+  border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-subtle);
+  padding: 10px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; user-select: none;
+  transition: background .12s, border-color .12s;
+}
+.file-card:hover{ background: var(--surface-hover); }
+.file-card.selected{ background: var(--row-selected); border-color: var(--accent); }
+.file-card-head{ display: flex; align-items: center; gap: 7px; }
+.file-card-name{ flex: 1; min-width: 0; font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-thumb{
+  height: 86px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border-subtle);
+  padding: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5px;
+}
+.thumb-line{ height: 6px; border-radius: 3px; background: var(--surface-3); }
+.thumb-table{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.thumb-cell{ height: 11px; border-radius: 3px; background: var(--surface-3); }
+.thumb-cell.head{ background: color-mix(in srgb, var(--sheet-green) 24%, transparent); }
+.file-card-foot{ display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--fg-subtle); }
+
+.load-more{ display: flex; justify-content: center; padding: 12px 0 4px; }
+
+.empty-state{
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 46px 20px; text-align: center; color: var(--fg-muted); gap: 8px;
+}
+.empty-state h4{ margin: 4px 0 0; font-size: 14px; color: var(--fg); }
+.empty-state p{ margin: 0; font-size: 12.5px; max-width: 280px; }
+
+.sk-list{ padding: 8px 6px; display: flex; flex-direction: column; gap: 8px; }
+.sk{
+  height: 40px; border-radius: 10px;
+  background: linear-gradient(90deg, var(--sk-a) 25%, var(--sk-b) 50%, var(--sk-a) 75%);
+  background-size: 200% 100%; animation: shimmer 1.2s infinite;
+}
+@keyframes shimmer{ 0%{ background-position: 200% 0; } 100%{ background-position: -200% 0; } }
+
+/* ---------- Buttons ---------- */
+.btn{
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12.5px; font-weight: 500; white-space: nowrap;
+  border: 1px solid var(--border-strong); background: transparent; color: var(--fg);
+  transition: background .12s, border-color .12s;
+}
+.btn:hover:not(:disabled){ background: var(--surface-hover); }
+.btn:disabled{ opacity: .48; cursor: not-allowed; }
+.btn-primary{ background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.btn-primary:hover:not(:disabled){ background: var(--accent-hover); }
+.btn-tonal{ background: var(--accent-soft); color: var(--accent-soft-fg); border-color: transparent; height: 28px; padding: 0 11px; font-size: 12px; }
+.btn-tonal:hover:not(:disabled){ filter: brightness(.95); }
+.btn-danger{ background: var(--danger); color: #fff; border-color: transparent; }
+.btn-ghost{ border-color: transparent; color: var(--accent); }
+.btn-ghost:hover:not(:disabled){ background: var(--pill-bg); }
+.btn-sm{ height: 28px; padding: 0 10px; font-size: 12px; }
+
+/* ---------- Attached Context Strip ---------- */
+.larry-ctx-bar{
+  flex: none;
+  padding: 7px 12px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.larry-ctx-label{
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600; color: var(--fg-muted); white-space: nowrap;
+}
+.ctx-pills{ display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.ctx-pill{
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 6px 0 8px; border-radius: 999px;
+  background: var(--pill-bg); border: 1px solid var(--pill-border); color: var(--pill-fg);
+  font-size: 11.5px; font-weight: 500; max-width: 210px;
+}
+.ctx-pill span{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx-pill button{
+  width: 16px; height: 16px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: inherit; opacity: .75;
+}
+.ctx-pill button:hover{ opacity: 1; background: rgba(0,0,0,.08); }
+
+/* ---------- Inspector Drawer ---------- */
+.drawer{
+  position: absolute; top: 0; right: 0; bottom: 0; width: 300px; max-width: 88%;
+  background: var(--surface); border-left: 1px solid var(--border);
+  box-shadow: -8px 0 28px rgba(0,0,0,.16);
+  z-index: 25; display: flex; flex-direction: column;
+  animation: slideIn .18s cubic-bezier(.22,1,.36,1);
+}
+@keyframes slideIn{ from{ transform: translateX(20px); opacity: 0; } to{ transform: translateX(0); opacity: 1; } }
+.drawer-head{
+  flex: none; padding: 12px 12px 10px 14px; border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; gap: 8px;
+}
+.drawer-title{ flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-tabs{ flex: none; display: flex; border-bottom: 1px solid var(--border-subtle); padding: 0 10px; }
+.drawer-tab{
+  flex: 1; text-align: center; padding: 8px 4px; font-size: 12px; font-weight: 500;
+  color: var(--fg-muted); border-bottom: 2px solid transparent;
+}
+.drawer-tab.active{ color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.drawer-body{ flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+.preview-box{
+  border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2);
+  padding: 10px 12px; font-size: 12px; color: var(--fg-muted); line-height: 1.5;
+  max-height: 160px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+}
+.meta-grid{ display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 6px 8px; font-size: 12px; }
+.meta-k{ color: var(--fg-subtle); }
+.meta-v{ color: var(--fg); word-break: break-word; }
+.cap-chips{ display: flex; flex-wrap: wrap; gap: 5px; }
+.cap-chip{ font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--success-bg); color: var(--success); font-weight: 500; }
+.comment-item{
+  padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.comment-item.resolved{ opacity: .58; }
+.comment-head{ display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; }
+.comment-author{ font-weight: 600; color: var(--fg); }
+.comment-time{ color: var(--fg-subtle); font-size: 10.5px; }
+.comment-text{ font-size: 12px; color: var(--fg-muted); }
+.comment-form{ display: flex; gap: 6px; margin-top: 4px; }
+.comment-form input{
+  flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 12px; outline: 0;
+}
+.comment-form input:focus{ border-color: var(--accent); }
+
+/* ---------- Menus, Modals, Drop Overlay & Transfer Tray ---------- */
+.menu-pop{
+  position: absolute; min-width: 210px; max-width: 260px; z-index: 40;
+  background: var(--menu-bg); border-radius: 12px; box-shadow: var(--menu-shadow);
+  padding: 6px; border: 1px solid var(--border-subtle);
+}
+.menu-item{
+  width: 100%; min-height: 32px; padding: 5px 10px; border-radius: 8px;
+  display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--fg);
+}
+.menu-item:hover{ background: var(--surface-hover); }
+.menu-item.danger{ color: var(--danger); }
+.menu-item .m-sub{ margin-left: auto; font-size: 11px; color: var(--fg-subtle); }
+.menu-sep{ height: 1px; background: var(--border-subtle); margin: 4px 6px; }
+.menu-head{ padding: 8px 10px; }
+
+.modal-backdrop{
+  position: absolute; inset: 0; background: var(--scrim); z-index: 45;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal{
+  width: 392px; max-width: 100%; max-height: 88%;
+  background: var(--menu-bg); border-radius: 18px; box-shadow: var(--menu-shadow);
+  border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-head{ padding: 16px 18px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.modal-head h3{ margin: 0; font-size: 15px; font-weight: 600; }
+.modal-body{ padding: 6px 18px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.modal-foot{ padding: 10px 18px 14px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-subtle); }
+
+.field-lbl{ font-size: 12px; font-weight: 500; color: var(--fg-muted); margin-bottom: 4px; display: block; }
+.text-input{
+  width: 100%; height: 36px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); outline: 0;
+}
+.text-input:focus{ border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.select-input{
+  height: 36px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); outline: 0;
+}
+
+.alert-box{
+  padding: 9px 11px; border-radius: 10px; font-size: 12px; line-height: 1.45;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.alert-box.warn{ background: var(--warn-bg); color: var(--warn); }
+.alert-box.danger{ background: var(--danger-bg); color: var(--danger); }
+.alert-box.info{ background: var(--pill-bg); color: var(--pill-fg); }
+
+.format-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.format-opt{
+  padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--surface); display: flex; flex-direction: column; gap: 2px;
+  transition: border-color .12s, background .12s;
+}
+.format-opt:hover{ background: var(--surface-hover); }
+.format-opt.active{ border-color: var(--accent); background: var(--pill-bg); }
+.format-opt strong{ font-size: 13px; }
+
+.folder-pick-list{ display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
+.folder-pick-item{
+  padding: 8px 10px; border-radius: 10px; display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; border: 1px solid transparent;
+}
+.folder-pick-item:hover{ background: var(--surface-hover); }
+.folder-pick-item.active{ background: var(--nav-active-bg); color: var(--nav-active-fg); font-weight: 600; }
+
+.collab-row{
+  display: flex; align-items: center; gap: 8px; padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.collab-row:last-child{ border-bottom: 0; }
+.collab-info{ flex: 1; min-width: 0; }
+.collab-email{ font-size: 12.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collab-role{ font-size: 11px; color: var(--fg-subtle); }
+
+.drop-overlay{
+  position: absolute; inset: 8px; z-index: 42; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface) 88%);
+  border: 2px dashed var(--accent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  pointer-events: none;
+}
+.drop-overlay strong{ font-size: 15px; color: var(--accent); }
+
+.transfer-tray{
+  position: absolute; right: 14px; bottom: 14px; width: 290px; max-width: calc(100% - 28px);
+  z-index: 35; background: var(--menu-bg); border-radius: 14px;
+  box-shadow: var(--menu-shadow); border: 1px solid var(--border); overflow: hidden;
+}
+.transfer-head{
+  padding: 9px 12px; background: var(--surface-3); display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600;
+}
+.transfer-list{ max-height: 170px; overflow-y: auto; }
+.transfer-item{ padding: 8px 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 4px; }
+.transfer-row{ display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.transfer-name{ flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.transfer-prog{ height: 3px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.transfer-prog > div{ height: 100%; background: var(--accent); transition: width .16s linear; }
+.transfer-prog.done > div{ background: var(--success); }
+.transfer-prog.err > div{ background: var(--danger); }
+.transfer-path{ font-size: 10.5px; color: var(--fg-subtle); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Clean Minimal Login Screen ---------- */
+.login-wrap{
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  background: var(--shell-bg);
+}
+.login-card{
+  width: 340px; max-width: 100%;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: 28px 24px 24px; box-shadow: var(--search-shadow);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.login-head{
+  display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 4px;
+}
+.login-head h2{ margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.scope-seg{
+  display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.scope-seg button{
+  height: 28px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  color: var(--fg-muted); text-align: center; transition: background .12s, color .12s;
+}
+.scope-seg button.active{
+  background: var(--surface); color: var(--fg); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0,0,0,.1);
+}
+.login-btn-primary{
+  width: 100%; height: 40px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-fg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 13.5px; font-weight: 500; transition: background .15s;
+}
+.login-btn-primary:hover:not(:disabled){ background: var(--accent-hover); }
+.login-btn-primary:disabled{ opacity: .55; cursor: not-allowed; }
+.login-btn-sec{
+  width: 100%; height: 40px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 13.5px; font-weight: 500; transition: background .15s;
+}
+.login-btn-sec:hover:not(:disabled){ background: var(--surface-hover); }
+.login-btn-sec:disabled{ opacity: .55; cursor: not-allowed; }
+.loopback-box{
+  padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 10px; font-size: 12.5px;
+}
+.pulse-dot{
+  width: 8px; height: 8px; border-radius: 999px; background: var(--accent);
+  display: inline-block; animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse{ 0%,100%{ opacity: .35; transform: scale(.85); } 50%{ opacity: 1; transform: scale(1.15); } }
+
+.toast{
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(14px);
+  background: #202124; color: #f8f9fa; padding: 8px 14px; border-radius: 10px;
+  font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 90;
+  max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root[data-theme="dark"] .toast{ background: #e3e3e3; color: #131314; }
+.toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.spin{ animation: spin .85s linear infinite; }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="uploadInput" multiple style="display:none">
+<input type="file" id="credInput" accept=".json,application/json" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STR = {
+    zh: {
+      'brand': 'Drive',
+      'search.placeholder': '在 Drive 中搜索',
+      'nav.new': '新建',
+      'nav.mydrive': '我的云端硬盘',
+      'nav.shared_drives': '共享云端硬盘',
+      'nav.shared': '与我共享',
+      'nav.recent': '最近使用',
+      'nav.starred': '已加星标',
+      'nav.trash': '回收站',
+      'quota.title': '存储空间',
+      'quota.used': '已用 {used} / {total}',
+      'quota.used_only': '已用 {used}',
+      'filter.all': '全部',
+      'filter.folder': '文件夹',
+      'filter.doc': '文档',
+      'filter.sheet': '表格',
+      'filter.slide': '幻灯片',
+      'filter.pdf': 'PDF',
+      'filter.image': '图片',
+      'col.name': '名称',
+      'col.owner': '所有者',
+      'col.modified': '修改时间',
+      'col.size': '大小',
+      'section.folders': '文件夹',
+      'section.files': '文件',
+      'sort.modified': '修改时间',
+      'sort.name': '名称',
+      'sort.size': '大小',
+      'sel.count': '已选 {n} 项',
+      'act.attach': '引用到 Larry',
+      'act.detach': '移除引用',
+      'act.download': '下载',
+      'act.export': '导出并下载…',
+      'act.share': '共享与权限',
+      'act.rename': '重命名',
+      'act.move': '移动到…',
+      'act.copy': '创建副本',
+      'act.star': '加星标',
+      'act.unstar': '取消星标',
+      'act.details': '详情与评论',
+      'act.trash': '移至回收站',
+      'act.restore': '还原',
+      'act.delete_forever': '彻底删除',
+      'act.empty_trash': '清空回收站',
+      'act.open_web': '在网页版打开',
+      'new.folder': '新建文件夹',
+      'new.upload': '上传本地文件…',
+      'new.doc': 'Google 文档',
+      'new.sheet': 'Google 表格',
+      'new.slide': 'Google 幻灯片',
+      'trash.banner': '回收站中的项目将在 30 天后永久删除',
+      'empty.folder.t': '此文件夹为空',
+      'empty.folder.d': '将文件拖拽至此，或点击新建上传。',
+      'empty.search.t': '未找到匹配的文件',
+      'empty.search.d': '试试更换关键词或筛选条件。',
+      'empty.trash.t': '回收站为空',
+      'empty.trash.d': '删除的文件会暂时保存在这里。',
+      'drop.title': '松开即可上传到 Drive',
+      'load.more': '加载更多',
+      'ctx.label': '已引用至对话',
+      'ctx.clear': '清空',
+      'drawer.details': '详细信息',
+      'drawer.comments': '评论',
+      'drawer.type': '类型',
+      'drawer.size': '大小',
+      'drawer.owner': '所有者',
+      'drawer.modified': '修改时间',
+      'drawer.id': 'Drive ID',
+      'drawer.caps': '权限能力',
+      'drawer.preview': '内容预览',
+      'drawer.revisions': '最近版本',
+      'drawer.add_comment': '添加评论…',
+      'drawer.send': '发送',
+      'drawer.resolve': '标记解决',
+      'drawer.resolved': '已解决',
+      'drawer.no_comments': '暂无评论',
+      'modal.cancel': '取消',
+      'modal.confirm': '确定',
+      'modal.save': '保存',
+      'modal.create': '创建',
+      'modal.mkdir.title': '新建文件夹',
+      'modal.mkdir.ph': '未命名文件夹',
+      'modal.rename.title': '重命名',
+      'modal.export.title': '选择导出格式',
+      'modal.export.dir': '保存目录：{dir}',
+      'modal.export.btn': '导出并下载',
+      'modal.move.title': '移动到文件夹',
+      'modal.move.warn': '移出共享文件夹后，原文件夹协作者将失去访问权限。',
+      'modal.move.btn': '移动到此处',
+      'modal.share.title': '共享',
+      'modal.share.add_ph': '输入邮箱，例如 alex@example.com',
+      'modal.share.add': '添加',
+      'modal.share.people': '有访问权限的人员',
+      'modal.share.general': '常规访问权限',
+      'modal.share.restricted': '受限',
+      'modal.share.anyone': '知道链接的任何人（查看者）',
+      'modal.share.anyone_warn': '开启后任何拿到链接的人都可查看此文件。',
+      'modal.share.copy_link': '复制链接',
+      'modal.empty_trash.title': '永久清空回收站？',
+      'modal.empty_trash.desc': '此操作将永久删除回收站中所有项目且无法撤销。',
+      'modal.empty_trash.btn': '永久删除',
+      'modal.dldir.title': '下载目录',
+      'modal.dldir.ph': '~/Downloads/GoogleDrive',
+      'role.owner': '所有者',
+      'role.organizer': '管理员',
+      'role.fileOrganizer': '内容管理员',
+      'role.writer': '编辑者',
+      'role.commenter': '评论者',
+      'role.reader': '查看者',
+      'acct.dl_dir': '下载目录',
+      'acct.add': '添加账号',
+      'acct.signout': '退出登录',
+      'transfer.title': '传输 ({n})',
+      'transfer.uploading': '上传中…',
+      'transfer.downloading': '下载中…',
+      'transfer.done_up': '上传完成',
+      'transfer.done_dl': '已保存：{path}',
+      'login.google': '使用 Google 登录',
+      'login.token': '使用 Access Token',
+      'login.import_json': '导入 credentials.json',
+      'login.cid_ph': 'OAuth Client ID',
+      'login.csec_ph': 'Client Secret（可选）',
+      'login.token_ph': '粘贴 Google OAuth Access Token',
+      'login.scope_full': 'drive',
+      'login.scope_file': 'drive.file',
+      'login.continue': '继续登录',
+      'login.connect': '连接',
+      'login.waiting': '等待浏览器完成授权…',
+      'login.reopen': '打开授权页面',
+      'login.cancel': '取消',
+      'login.config': 'OAuth 凭据设置',
+      'login.need_cid': '请输入或导入 Google OAuth Client ID',
+      'login.need_token': '请输入 Access Token',
+      'err.retry': '重试',
+      'time.just_now': '刚刚',
+      'time.min_ago': '{n} 分钟前',
+      'time.hr_ago': '{n} 小时前',
+      'toast.refreshed': '已刷新',
+      'toast.attached': '已引用「{name}」',
+      'toast.detached': '已移除引用',
+      'toast.copied_link': '已复制链接',
+      'toast.moved': '移动完成',
+      'toast.renamed': '重命名完成',
+      'toast.copied': '已创建副本',
+      'toast.trashed': '已移至回收站',
+      'toast.restored': '已还原',
+      'toast.deleted': '已彻底删除',
+      'toast.emptied': '回收站已清空',
+      'toast.mkdir': '文件夹已创建',
+      'toast.created_doc': '文件已创建',
+      'toast.shared_add': '权限已更新',
+      'toast.shared_rm': '已移除权限',
+      'toast.switched': '已切换账号',
+      'toast.signed_in': '登录成功',
+      'toast.signed_out': '已退出登录',
+      'toast.comment_added': '评论已发送',
+      'toast.star_on': '已加星标',
+      'toast.star_off': '已取消星标',
+      'toast.dldir_saved': '下载目录已更新',
+      'toast.cred_loaded': '已导入 OAuth 凭据',
+      'type.folder': '文件夹',
+      'type.doc': 'Google 文档',
+      'type.sheet': 'Google 表格',
+      'type.slide': 'Google 幻灯片',
+      'type.pdf': 'PDF',
+      'type.image': '图片',
+      'type.zip': '压缩包',
+      'type.md': '文本 / Markdown',
+      'type.video': '视频',
+      'type.other': '文件',
+      'search.prefix': '搜索：{q}',
+    },
+    en: {
+      'brand': 'Drive',
+      'search.placeholder': 'Search in Drive',
+      'nav.new': 'New',
+      'nav.mydrive': 'My Drive',
+      'nav.shared_drives': 'Shared drives',
+      'nav.shared': 'Shared with me',
+      'nav.recent': 'Recent',
+      'nav.starred': 'Starred',
+      'nav.trash': 'Trash',
+      'quota.title': 'Storage',
+      'quota.used': '{used} / {total}',
+      'quota.used_only': '{used} used',
+      'filter.all': 'All',
+      'filter.folder': 'Folders',
+      'filter.doc': 'Docs',
+      'filter.sheet': 'Sheets',
+      'filter.slide': 'Slides',
+      'filter.pdf': 'PDFs',
+      'filter.image': 'Images',
+      'col.name': 'Name',
+      'col.owner': 'Owner',
+      'col.modified': 'Modified',
+      'col.size': 'Size',
+      'section.folders': 'Folders',
+      'section.files': 'Files',
+      'sort.modified': 'Modified',
+      'sort.name': 'Name',
+      'sort.size': 'Size',
+      'sel.count': '{n} selected',
+      'act.attach': 'Attach to Larry',
+      'act.detach': 'Remove context',
+      'act.download': 'Download',
+      'act.export': 'Export & download…',
+      'act.share': 'Share',
+      'act.rename': 'Rename',
+      'act.move': 'Move to…',
+      'act.copy': 'Make a copy',
+      'act.star': 'Add to Starred',
+      'act.unstar': 'Remove from Starred',
+      'act.details': 'Details & comments',
+      'act.trash': 'Move to trash',
+      'act.restore': 'Restore',
+      'act.delete_forever': 'Delete forever',
+      'act.empty_trash': 'Empty trash',
+      'act.open_web': 'Open in browser',
+      'new.folder': 'New folder',
+      'new.upload': 'Upload files…',
+      'new.doc': 'Google Docs',
+      'new.sheet': 'Google Sheets',
+      'new.slide': 'Google Slides',
+      'trash.banner': 'Items in trash are deleted forever after 30 days',
+      'empty.folder.t': 'This folder is empty',
+      'empty.folder.d': 'Drop files here or click New to upload.',
+      'empty.search.t': 'No matching files',
+      'empty.search.d': 'Try another query or clear filters.',
+      'empty.trash.t': 'Trash is empty',
+      'empty.trash.d': 'Deleted items appear here.',
+      'drop.title': 'Drop files to upload to Drive',
+      'load.more': 'Load more',
+      'ctx.label': 'Attached to chat',
+      'ctx.clear': 'Clear',
+      'drawer.details': 'Details',
+      'drawer.comments': 'Comments',
+      'drawer.type': 'Type',
+      'drawer.size': 'Size',
+      'drawer.owner': 'Owner',
+      'drawer.modified': 'Modified',
+      'drawer.id': 'Drive ID',
+      'drawer.caps': 'Capabilities',
+      'drawer.preview': 'Preview',
+      'drawer.revisions': 'Revisions',
+      'drawer.add_comment': 'Add a comment…',
+      'drawer.send': 'Post',
+      'drawer.resolve': 'Resolve',
+      'drawer.resolved': 'Resolved',
+      'drawer.no_comments': 'No comments yet',
+      'modal.cancel': 'Cancel',
+      'modal.confirm': 'Confirm',
+      'modal.save': 'Save',
+      'modal.create': 'Create',
+      'modal.mkdir.title': 'New folder',
+      'modal.mkdir.ph': 'Untitled folder',
+      'modal.rename.title': 'Rename',
+      'modal.export.title': 'Export format',
+      'modal.export.dir': 'Destination: {dir}',
+      'modal.export.btn': 'Export & download',
+      'modal.move.title': 'Move to folder',
+      'modal.move.warn': 'Moving out of a shared folder removes access for existing collaborators.',
+      'modal.move.btn': 'Move here',
+      'modal.share.title': 'Share',
+      'modal.share.add_ph': 'Email address, e.g. alex@example.com',
+      'modal.share.add': 'Add',
+      'modal.share.people': 'People with access',
+      'modal.share.general': 'General access',
+      'modal.share.restricted': 'Restricted',
+      'modal.share.anyone': 'Anyone with the link (Viewer)',
+      'modal.share.anyone_warn': 'Anyone with the link will be able to view this file.',
+      'modal.share.copy_link': 'Copy link',
+      'modal.empty_trash.title': 'Empty trash forever?',
+      'modal.empty_trash.desc': 'This permanently deletes all trashed items and cannot be undone.',
+      'modal.empty_trash.btn': 'Delete forever',
+      'modal.dldir.title': 'Download folder',
+      'modal.dldir.ph': '~/Downloads/GoogleDrive',
+      'role.owner': 'Owner',
+      'role.organizer': 'Manager',
+      'role.fileOrganizer': 'Content manager',
+      'role.writer': 'Editor',
+      'role.commenter': 'Commenter',
+      'role.reader': 'Viewer',
+      'acct.dl_dir': 'Download folder',
+      'acct.add': 'Add account',
+      'acct.signout': 'Sign out',
+      'transfer.title': 'Transfers ({n})',
+      'transfer.uploading': 'Uploading…',
+      'transfer.downloading': 'Downloading…',
+      'transfer.done_up': 'Uploaded',
+      'transfer.done_dl': 'Saved: {path}',
+      'login.google': 'Sign in with Google',
+      'login.token': 'Sign in with Access Token',
+      'login.import_json': 'Import credentials.json',
+      'login.cid_ph': 'OAuth Client ID',
+      'login.csec_ph': 'Client Secret (optional)',
+      'login.token_ph': 'Paste Google OAuth Access Token',
+      'login.scope_full': 'drive',
+      'login.scope_file': 'drive.file',
+      'login.continue': 'Continue',
+      'login.connect': 'Connect',
+      'login.waiting': 'Waiting for browser authorization…',
+      'login.reopen': 'Open sign-in page',
+      'login.cancel': 'Cancel',
+      'login.config': 'OAuth client setup',
+      'login.need_cid': 'Enter or import a Google OAuth Client ID',
+      'login.need_token': 'Enter an Access Token',
+      'err.retry': 'Retry',
+      'time.just_now': 'Just now',
+      'time.min_ago': '{n}m ago',
+      'time.hr_ago': '{n}h ago',
+      'toast.refreshed': 'Refreshed',
+      'toast.attached': 'Attached "{name}"',
+      'toast.detached': 'Removed context',
+      'toast.copied_link': 'Link copied',
+      'toast.moved': 'Moved',
+      'toast.renamed': 'Renamed',
+      'toast.copied': 'Copy created',
+      'toast.trashed': 'Moved to trash',
+      'toast.restored': 'Restored',
+      'toast.deleted': 'Deleted forever',
+      'toast.emptied': 'Trash emptied',
+      'toast.mkdir': 'Folder created',
+      'toast.created_doc': 'File created',
+      'toast.shared_add': 'Access updated',
+      'toast.shared_rm': 'Access removed',
+      'toast.switched': 'Switched account',
+      'toast.signed_in': 'Signed in',
+      'toast.signed_out': 'Signed out',
+      'toast.comment_added': 'Comment posted',
+      'toast.star_on': 'Starred',
+      'toast.star_off': 'Unstarred',
+      'toast.dldir_saved': 'Download folder updated',
+      'toast.cred_loaded': 'OAuth credentials imported',
+      'type.folder': 'Folder',
+      'type.doc': 'Google Docs',
+      'type.sheet': 'Google Sheets',
+      'type.slide': 'Google Slides',
+      'type.pdf': 'PDF',
+      'type.image': 'Image',
+      'type.zip': 'Archive',
+      'type.md': 'Text / Markdown',
+      'type.video': 'Video',
+      'type.other': 'File',
+      'search.prefix': 'Search: {q}',
+    }
+  };
+
+  /* ---------- Utilities ---------- */
+  function t(key, vars){
+    const dict = STR[state.lang] || STR.zh;
+    let s = dict[key] ?? STR.zh[key] ?? key;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll('{' + k + '}', String(v));
+    return s;
+  }
+  function esc(s){
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function fmtSize(bytes){
+    if (bytes == null || Number.isNaN(Number(bytes))) return '—';
+    const b = Number(bytes);
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+    if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+    return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  }
+  function fmtTime(iso){
+    if (!iso) return '—';
+    const ts = Date.parse(iso);
+    if (!Number.isFinite(ts)) return '—';
+    const diff = Date.now() - ts;
+    if (diff < 60000) return t('time.just_now');
+    if (diff < 3600000) return t('time.min_ago', { n: Math.floor(diff / 60000) });
+    if (diff < 86400000) return t('time.hr_ago', { n: Math.floor(diff / 3600000) });
+    const d = new Date(ts);
+    return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function initialsOf(str){
+    const s = String(str || '?').trim();
+    const parts = s.split(/[\s@._-]+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return s.slice(0, 2).toUpperCase();
+  }
+  function colorFor(str){
+    const palette = ['#1a73e8','#188038','#e37400','#a142f4','#00897b','#c5221f','#3949ab'];
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    return palette[h % palette.length];
+  }
+
+  /* ---------- Inline SVG Icons (Google Drive 2026 Frameless + Material) ---------- */
+  let svgUid = 0;
+  function driveMark(size = 22){
+    const u = 'gd26_' + (++svgUid);
+    return `<svg width="${size}" height="${size}" viewBox="0 0 192 192" fill="none" aria-hidden="true">
+      <defs>
+        <mask id="${u}_m" width="168" height="154" x="12" y="18" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+          <path fill="#fff" d="M63.09 37c14.626-25.333 51.193-25.334 65.819 0l45.033 78c14.626 25.334-3.657 57.001-32.91 57.001H50.967c-29.253 0-47.536-31.667-32.91-57.001z"/>
+        </mask>
+        <linearGradient id="${u}_y" x1="193.6" x2="103.09" y1="165.6" y2="111.21" gradientUnits="userSpaceOnUse"><stop offset=".09" stop-color="#ffe921"/><stop offset="1" stop-color="#fec700"/></linearGradient>
+        <linearGradient id="${u}_b" x1="114.4" x2="15.53" y1="181.61" y2="121.8" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#a9a8ff"/><stop offset=".33" stop-color="#6d97ff"/><stop offset=".48" stop-color="#3186ff"/></linearGradient>
+        <linearGradient id="${u}_g" x1="128.88" x2="28.7" y1="37.88" y2="84.64" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#0ebc5f"/><stop offset=".85" stop-color="#78c9ff"/></linearGradient>
+      </defs>
+      <g mask="url(#${u}_m)">
+        <path fill="url(#${u}_y)" d="M206.905 172.02h-91.888l-19.015-32.934 45.944-79.578z"/>
+        <path fill="url(#${u}_b)" d="M-14.919 172.006 50.04 59.494v.002L31.032 92.422h38.02L115 172.004l-129.918.001z"/>
+        <path fill="url(#${u}_g)" d="M96.007-20.085 141.954 59.5l-19.011 32.928H31.048z"/>
+      </g>
+    </svg>`;
+  }
+
+  function plusIcon(size = 16){
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11 4h2v7h-2z" fill="#ea4335"/>
+      <path d="M11 13h2v7h-2z" fill="#34a853"/>
+      <path d="M4 11h7v2H4z" fill="#fbbc04"/>
+      <path d="M13 11h7v2h-7z" fill="#4285f4"/>
+      <rect x="11" y="11" width="2" height="2" fill="#4285f4"/>
+    </svg>`;
+  }
+
+  function fileIcon(kind, size = 20, shared = false){
+    switch (kind){
+      case 'folder':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="${shared ? '#1a73e8' : '#5f6368'}"/>
+          ${shared ? '<circle cx="15.5" cy="12" r="1.8" fill="#fff"/><path d="M12.2 16.5c0-1.5 2-2.3 3.3-2.3s3.3.8 3.3 2.3V17h-6.6v-.5z" fill="#fff"/>' : ''}
+        </svg>`;
+      case 'doc':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="3" fill="#4285f4"/><path d="M7 8h10v1.8H7zm0 3.6h10v1.8H7zm0 3.6h6.5V17H7z" fill="#fff"/></svg>`;
+      case 'sheet':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="3" fill="#0f9d58"/><path d="M7 8h10v8H7V8zm1.6 1.6v1.8h3.2V9.6H8.6zm4.8 0v1.8h2V9.6h-2zm-4.8 3.2v1.6h3.2v-1.6H8.6zm4.8 0v1.6h2v-1.6h-2z" fill="#fff"/></svg>`;
+      case 'slide':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="3" fill="#f4b400"/><rect x="6.5" y="7.5" width="11" height="9" rx="1.4" fill="#fff"/><rect x="8.2" y="9.5" width="7.6" height="5" rx=".6" fill="#f4b400" opacity=".45"/></svg>`;
+      case 'pdf':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="3" fill="#ea4335"/><text x="12" y="15.2" text-anchor="middle" font-size="6.8" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">PDF</text></svg>`;
+      case 'image':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" fill="#d93025"/><circle cx="9" cy="9" r="1.8" fill="#fff"/><path d="M5.5 17.5l4.2-4.8 3 3.2 2.2-2.4 3.6 4H5.5z" fill="#fff"/></svg>`;
+      case 'video':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" fill="#c5221f"/><path d="M10 8.5l6 3.5-6 3.5v-7z" fill="#fff"/></svg>`;
+      case 'zip':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="3" fill="#5f6368"/><path d="M11 4h2v2h-2zm0 3h2v2h-2zm0 3h2v2h-2zm-1 3h4v4.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V13z" fill="#fff"/></svg>`;
+      case 'md':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="3" fill="#5e35b1"/><path d="M7 15.5v-7h2l2 2.8 2-2.8h2v7h-1.8v-4.2L11 14.1l-2.2-2.8v4.2H7z" fill="#fff"/></svg>`;
+      default:
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="2" width="18" height="20" rx="3" fill="#70757a"/><path d="M7 9h10v1.6H7zm0 3.2h10v1.6H7zm0 3.2h6v1.6H7z" fill="#fff"/></svg>`;
+    }
+  }
+
+  const ICONS = {
+    search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+    refresh: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
+    list: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    mydrive: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>',
+    sharedDrives: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="6" rx="2"/><rect x="2" y="13" width="20" height="6" rx="2"/><circle cx="6" cy="8" r="1" fill="currentColor"/><circle cx="6" cy="16" r="1" fill="currentColor"/></svg>',
+    people: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.2 0 4 1.3 4 3.5"/></svg>',
+    clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
+    star: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>',
+    starFill: '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbc04"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>',
+    trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>',
+    cloud: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 8.3 4.5 4.5 0 0 0 6.5 19z"/></svg>',
+    chevRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+    more: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>',
+    download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>',
+    upload: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 19h16"/></svg>',
+    share: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-2.8 2.5-4.5 6-4.5s6 1.7 6 4.5M19 8v6M16 11h6"/></svg>',
+    rename: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    move: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 11l3 3-3 3M9 14h6"/></svg>',
+    copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    paperclip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 1 1-8.5-8.5l9.2-9.2a4 4 0 1 1 5.6 5.6l-9.2 9.2a2 2 0 1 1-2.8-2.8l8.5-8.5"/></svg>',
+    check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+    restore: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    ext: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3h7v7M10 14L21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>',
+    sort: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    folderPlus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M12 10v6M9 13h6"/></svg>',
+    warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.3 3.9L1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+    link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+    key: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>',
+  };
+
+  /* ---------- State ---------- */
+  const state = {
+    theme: 'dark',
+    lang: 'zh',
+    isNarrow: true,
+    mode: 'loading', // loading | signed_out | signed_in | error
+    error: '',
+    auth: null,
+    quota: null,
+    nav: 'mydrive',
+    folderId: 'root',
+    driveId: '',
+    breadcrumbs: [],
+    query: '',
+    mimeKind: 'all',
+    sortBy: 'modified', // modified | name | size
+    sortDir: 'desc',
+    viewMode: 'list',
+    files: [],
+    nextPageToken: '',
+    loadingList: false,
+    refreshing: false,
+    selected: new Set(),
+    attached: new Map(), // id -> { id, label }
+    inspectorId: null,
+    inspectorTab: 'details',
+    inspectorDetail: null,
+    inspectorLoading: false,
+    menu: null,
+    modal: null,
+    transfers: [],
+    dragOver: false,
+    // Login sub-states
+    loginStep: 'idle', // idle | config | waiting | token
+    loginScope: 'drive',
+    clientIdInput: '',
+    clientSecretInput: '',
+    tokenInput: '',
+    loginError: '',
+    loginBusy: false,
+    pendingOAuth: null,
+  };
+
+  const avatarFailed = new Set();
+  let bootLoaded = false;
+  let oauthPollTimer = null;
+  let searchTimer = null;
+  let toastTimer = null;
+  let transferSeq = 1;
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  /* ---------- SEP-1865 Host RPC Bridge ---------- */
+  let rpcSeq = 1;
+  const pendingRpc = new Map();
+  function hostRpc(method, params = {}, timeoutMs = 35000){
+    if (window.parent === window) return Promise.reject(new Error('No MCP App host'));
+    return new Promise((resolve, reject) => {
+      const id = rpcSeq++;
+      const timer = setTimeout(() => {
+        if (pendingRpc.delete(id)) reject(new Error('Host RPC timeout: ' + method));
+      }, timeoutMs);
+      pendingRpc.set(id, { resolve, reject, timer });
+      try { window.parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*'); }
+      catch (err) { clearTimeout(timer); pendingRpc.delete(id); reject(err); }
+    });
+  }
+  function parseToolPayload(res){
+    if (!res) return null;
+    if (res.isError){
+      const txt = res.content?.find?.(c => c.type === 'text')?.text || 'Tool failed';
+      try { const parsed = JSON.parse(txt); throw new Error(parsed?.error || txt); }
+      catch (e){ if (e instanceof SyntaxError) throw new Error(txt); throw e; }
+    }
+    const text = res.structuredContent ? JSON.stringify(res.structuredContent) : res.content?.find?.(c => c.type === 'text')?.text;
+    if (!text) return null;
+    try { return JSON.parse(text); } catch { return text; }
+  }
+  async function appCall(name, args = {}, timeoutMs = 60000){
+    const res = await hostRpc('tools/call', { name, arguments: args }, timeoutMs);
+    return parseToolPayload(res);
+  }
+  function openExternal(url){
+    if (!url) return;
+    hostRpc('ui/open-link', { url }, 5000).catch(() => {});
+  }
+  function applyHostContext(ctx){
+    if (!ctx || typeof ctx !== 'object') return;
+    if (ctx.theme === 'light' || ctx.theme === 'dark') state.theme = ctx.theme;
+    const loc = ctx.locale || ctx.language;
+    if (typeof loc === 'string' && loc) state.lang = loc.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    render();
+  }
+
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data;
+    if (!msg || msg.jsonrpc !== '2.0') return;
+    if (msg.id != null && pendingRpc.has(msg.id)){
+      const p = pendingRpc.get(msg.id);
+      pendingRpc.delete(msg.id);
+      clearTimeout(p.timer);
+      if (msg.error) p.reject(new Error(msg.error.message || 'Host RPC error'));
+      else p.resolve(msg.result);
+      return;
+    }
+    if (msg.method === 'ui/notifications/host-context-changed'){
+      applyHostContext(msg.params);
+    } else if (msg.method === 'ui/notifications/tool-result'){
+      try {
+        const parsed = parseToolPayload(msg.params);
+        if (parsed && typeof parsed === 'object' && 'mode' in parsed){
+          bootLoaded = true;
+          applyStatePayload(parsed, false);
+          render();
+        }
+      } catch (err) {
+        state.mode = 'error';
+        state.error = err instanceof Error ? err.message : String(err);
+        render();
+      }
+    }
+  });
+
+  function orderByParam(){
+    const field = state.sortBy === 'name' ? 'name' : state.sortBy === 'size' ? 'quotaBytesUsed' : 'modifiedTime';
+    return `${field} ${state.sortDir}`;
+  }
+
+  function applyStatePayload(data, append){
+    if (!data || typeof data !== 'object') return;
+    if (data.auth){
+      state.auth = data.auth;
+      if (data.auth.scopeMode) state.loginScope = data.auth.scopeMode;
+    }
+    if (data.mode === 'signed_out'){
+      state.mode = 'signed_out';
+      state.files = [];
+      state.breadcrumbs = [];
+      state.quota = null;
+      state.inspectorId = null;
+      state.inspectorDetail = null;
+      if (data.auth?.pendingOAuth?.status === 'waiting'){
+        state.pendingOAuth = data.auth.pendingOAuth;
+        state.loginStep = 'waiting';
+        startOAuthPoll();
+      }
+      return;
+    }
+    if (data.mode === 'error'){
+      state.mode = 'error';
+      state.error = data.error || 'Failed to load Drive';
+      return;
+    }
+    state.mode = 'signed_in';
+    state.error = '';
+    if (data.quota !== undefined) state.quota = data.quota;
+    if (Array.isArray(data.breadcrumbs)) state.breadcrumbs = data.breadcrumbs;
+    const incoming = Array.isArray(data.files) ? data.files : [];
+    state.files = append ? state.files.concat(incoming) : incoming;
+    state.nextPageToken = data.nextPageToken || '';
+    state.loginStep = 'idle';
+    state.pendingOAuth = null;
+    stopOAuthPoll();
+  }
+
+  async function loadState({ append = false, silent = false } = {}){
+    if (!silent) state.loadingList = true;
+    state.refreshing = true;
+    render();
+    try {
+      const data = await appCall('panel_get_state', {
+        view: state.nav,
+        folderId: state.folderId,
+        driveId: state.driveId,
+        query: state.query.trim(),
+        mimeKind: state.mimeKind,
+        orderBy: orderByParam(),
+        pageSize: 60,
+        ...(append && state.nextPageToken ? { pageToken: state.nextPageToken } : {}),
+      });
+      applyStatePayload(data, append);
+    } catch (err) {
+      if (state.mode === 'loading') state.mode = 'error';
+      state.error = err instanceof Error ? err.message : String(err);
+      toast(state.error);
+    } finally {
+      state.loadingList = false;
+      state.refreshing = false;
+      render();
+    }
+  }
+
+  async function loadInspector(fileId){
+    state.inspectorId = fileId;
+    state.inspectorLoading = true;
+    state.inspectorDetail = null;
+    render();
+    try {
+      const detail = await appCall('panel_get_file_detail', { fileId });
+      if (state.inspectorId === fileId) state.inspectorDetail = detail;
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err));
+    } finally {
+      state.inspectorLoading = false;
+      render();
+    }
+  }
+
+  /* ---------- OAuth Polling ---------- */
+  function stopOAuthPoll(){
+    if (oauthPollTimer){ clearInterval(oauthPollTimer); oauthPollTimer = null; }
+  }
+  function startOAuthPoll(){
+    stopOAuthPoll();
+    oauthPollTimer = setInterval(async () => {
+      try {
+        const res = await appCall('panel_poll_oauth', {});
+        if (res.status === 'completed'){
+          stopOAuthPoll();
+          state.pendingOAuth = null;
+          state.loginStep = 'idle';
+          toast(t('toast.signed_in'));
+          await loadState();
+        } else if (res.status === 'error'){
+          stopOAuthPoll();
+          state.pendingOAuth = null;
+          state.loginStep = 'config';
+          state.loginError = res.error || 'OAuth failed';
+          render();
+        }
+      } catch {
+        // retry on next tick
+      }
+    }, 1400);
+  }
+
+  async function beginOAuthSignIn(){
+    state.loginError = '';
+    state.loginBusy = true;
+    render();
+    try {
+      const res = await appCall('panel_start_oauth', {
+        clientId: state.clientIdInput.trim() || undefined,
+        clientSecret: state.clientSecretInput.trim() || undefined,
+        scopeMode: state.loginScope,
+      });
+      state.pendingOAuth = res.pendingOAuth;
+      state.loginStep = 'waiting';
+      if (res.pendingOAuth?.authUrl) openExternal(res.pendingOAuth.authUrl);
+      startOAuthPoll();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg === 'NO_CLIENT_ID'){
+        state.loginStep = 'config';
+        state.loginError = '';
+      } else {
+        state.loginError = msg;
+      }
+    } finally {
+      state.loginBusy = false;
+      render();
+    }
+  }
+
+  /* ---------- Chunked Resumable Upload (512 KiB = 2 * 256 KiB multiple) ---------- */
+  function readBlobBase64(blob){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const s = String(reader.result || '');
+        const idx = s.indexOf(',');
+        resolve(idx >= 0 ? s.slice(idx + 1) : s);
+      };
+      reader.onerror = () => reject(new Error('Failed to read local file'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function uploadLocalFiles(fileList){
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const parentId = (state.nav === 'mydrive' || state.nav === 'shared_drives') ? state.folderId : 'root';
+    const CHUNK_SIZE = 512 * 1024; // Multiple of 256 KiB required by Google Drive API
+
+    for (const file of files){
+      const tr = { id: 'up_' + (++transferSeq), name: file.name, dir: 'up', pct: 2, done: false, err: '', path: '' };
+      state.transfers.unshift(tr);
+      if (state.transfers.length > 5) state.transfers.pop();
+      render();
+
+      let uploadId = '';
+      try {
+        const begin = await appCall('panel_upload_begin', {
+          name: file.name,
+          mimeType: file.type || '',
+          size: file.size,
+          parentId,
+        });
+        uploadId = begin.uploadId;
+
+        if (file.size === 0){
+          await appCall('panel_upload_chunk', { uploadId, offset: 0, totalSize: 0, dataBase64: '', isLast: true });
+          tr.pct = 100; tr.done = true;
+        } else {
+          let offset = 0;
+          while (offset < file.size){
+            const end = Math.min(file.size, offset + CHUNK_SIZE);
+            const slice = file.slice(offset, end);
+            const dataBase64 = await readBlobBase64(slice);
+            const isLast = end >= file.size;
+            await appCall('panel_upload_chunk', {
+              uploadId,
+              offset,
+              totalSize: file.size,
+              dataBase64,
+              isLast,
+            });
+            offset = end;
+            tr.pct = Math.max(5, Math.round((offset / file.size) * 100));
+            render();
+          }
+          tr.pct = 100; tr.done = true;
+        }
+        render();
+      } catch (err) {
+        if (uploadId) appCall('panel_upload_cancel', { uploadId }).catch(() => {});
+        tr.err = err instanceof Error ? err.message : String(err);
+        render();
+      }
+    }
+    await loadState({ silent: true });
+  }
+
+  async function downloadDriveFile(file, format){
+    const tr = { id: 'dl_' + (++transferSeq), name: format ? `${file.name}.${format}` : file.name, dir: 'down', pct: 35, done: false, err: '', path: '' };
+    state.transfers.unshift(tr);
+    if (state.transfers.length > 5) state.transfers.pop();
+    render();
+    try {
+      const res = await appCall('panel_download_file', { fileId: file.id, ...(format ? { format } : {}) }, 120000);
+      tr.pct = 100; tr.done = true; tr.path = res.localPath || '';
+      render();
+    } catch (err) {
+      tr.err = err instanceof Error ? err.message : String(err);
+      render();
+    }
+  }
+
+  /* ---------- Context Attachment (ui/update-model-context) ---------- */
+  async function toggleAttachFile(file){
+    if (state.attached.has(file.id)){
+      state.attached.delete(file.id);
+      await hostRpc('ui/update-model-context', { id: `gdrive:${file.id}`, remove: true }, 5000).catch(() => {});
+      toast(t('toast.detached'));
+      render();
+      return;
+    }
+    try {
+      const payload = await appCall('panel_get_context_payload', { fileId: file.id });
+      await hostRpc('ui/update-model-context', {
+        id: `gdrive:${file.id}`,
+        label: payload.label || file.name,
+        content: [{ type: 'text', text: payload.text }],
+      }, 5000).catch(() => {});
+      state.attached.set(file.id, { id: file.id, label: file.name, kind: file.kind });
+      toast(t('toast.attached', { name: file.name }));
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err));
+    }
+    render();
+  }
+
+  async function clearAllAttached(){
+    const ids = [...state.attached.keys()];
+    state.attached.clear();
+    for (const id of ids){
+      await hostRpc('ui/update-model-context', { id: `gdrive:${id}`, remove: true }, 5000).catch(() => {});
+    }
+    toast(t('toast.detached'));
+    render();
+  }
+
+  /* ---------- Rendering Helpers ---------- */
+  function avatarHtml(acct, size = 26){
+    const email = acct?.email || '';
+    const bg = colorFor(email || acct?.name || 'D');
+    const pic = acct?.picture || '';
+    const canImg = pic && pic.startsWith('https://lh3.googleusercontent.com/') && !avatarFailed.has(pic);
+    return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .44)}px;background:${bg}">
+      ${esc(initialsOf(acct?.name || email))}
+      ${canImg ? `<img class="avatar-img" data-avatar="${esc(pic)}" alt="">` : ''}
+    </span>`;
+  }
+
+  function hydrateAvatars(){
+    document.querySelectorAll('img.avatar-img[data-avatar]').forEach((img) => {
+      const src = img.getAttribute('data-avatar');
+      if (src && !img.getAttribute('src')) img.setAttribute('src', src);
+    });
+  }
+
+  function renderLogin(){
+    const step = state.loginStep;
+    const isBusy = state.loginBusy;
+    return `
+      <div class="login-wrap">
+        <div class="login-card">
+          <div class="login-head">
+            ${driveMark(44)}
+            <h2>${esc(t('brand'))}</h2>
+          </div>
+
+          ${state.loginError ? `<div class="alert-box danger">${ICONS.warn}<span>${esc(state.loginError)}</span></div>` : ''}
+
+          ${step === 'waiting' ? `
+            <div class="loopback-box">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:500">
+                <span class="pulse-dot"></span>
+                <span>${esc(t('login.waiting'))}</span>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" style="flex:1" data-act="oauth-reopen">${esc(t('login.reopen'))}</button>
+                <button class="btn btn-sm" data-act="oauth-cancel">${esc(t('login.cancel'))}</button>
+              </div>
+            </div>
+          ` : step === 'config' ? `
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-sm" style="width:100%" data-act="pick-cred-json">${ICONS.upload}<span>${esc(t('login.import_json'))}</span></button>
+              <input class="text-input" id="cidInput" value="${esc(state.clientIdInput)}" placeholder="${esc(t('login.cid_ph'))}">
+              <input class="text-input" id="csecInput" type="password" value="${esc(state.clientSecretInput)}" placeholder="${esc(t('login.csec_ph'))}">
+              <div class="scope-seg">
+                <button class="${state.loginScope === 'drive' ? 'active' : ''}" data-act="login-scope" data-val="drive">${esc(t('login.scope_full'))}</button>
+                <button class="${state.loginScope === 'drive.file' ? 'active' : ''}" data-act="login-scope" data-val="drive.file">${esc(t('login.scope_file'))}</button>
+              </div>
+              <button class="login-btn-primary" ${isBusy ? 'disabled' : ''} data-act="oauth-continue">${esc(t('login.continue'))}</button>
+              <button class="login-btn-sec" data-act="login-back">${esc(t('login.cancel'))}</button>
+            </div>
+          ` : step === 'token' ? `
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <input class="text-input" id="tokenInput" type="password" value="${esc(state.tokenInput)}" placeholder="${esc(t('login.token_ph'))}">
+              <button class="login-btn-primary" ${isBusy ? 'disabled' : ''} data-act="token-connect">${esc(t('login.connect'))}</button>
+              <button class="login-btn-sec" data-act="login-back">${esc(t('login.cancel'))}</button>
+            </div>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="login-btn-primary" ${isBusy ? 'disabled' : ''} data-act="login-google">${esc(t('login.google'))}</button>
+              <button class="login-btn-sec" ${isBusy ? 'disabled' : ''} data-act="login-token">${ICONS.key}<span>${esc(t('login.token'))}</span></button>
+              ${state.auth?.hasClientId ? `<button class="btn-ghost" style="align-self:center;font-size:12px;padding:4px 8px;border-radius:8px" data-act="login-config">${esc(t('login.config'))}</button>` : ''}
+            </div>
+          `}
+        </div>
+      </div>`;
+  }
+
+  function renderNav(compact){
+    const items = [
+      { id: 'mydrive', ic: ICONS.mydrive, label: t('nav.mydrive') },
+      { id: 'shared_drives', ic: ICONS.sharedDrives, label: t('nav.shared_drives') },
+      { id: 'shared', ic: ICONS.people, label: t('nav.shared') },
+      { id: 'recent', ic: ICONS.clock, label: t('nav.recent') },
+      { id: 'starred', ic: ICONS.star, label: t('nav.starred') },
+      { id: 'trash', ic: ICONS.trash, label: t('nav.trash') },
+    ];
+    if (compact){
+      return `
+        <button class="fab-mini" data-act="open-new-menu">${plusIcon(15)}<span>${esc(t('nav.new'))}</span></button>
+        ${items.map(n => `
+          <button class="nav-chip ${state.nav === n.id ? 'active' : ''}" data-act="nav" data-val="${n.id}">
+            ${n.ic}<span>${esc(n.label)}</span>
+          </button>`).join('')}`;
+    }
+    const q = state.quota;
+    const pct = q && q.limit ? Math.min(100, Math.round((q.usage / q.limit) * 100)) : 0;
+    const quotaText = q
+      ? (q.limit ? t('quota.used', { used: fmtSize(q.usage), total: fmtSize(q.limit) }) : t('quota.used_only', { used: fmtSize(q.usage) }))
+      : '';
+    return `
+      <button class="fab" data-act="open-new-menu">${plusIcon(16)}<span>${esc(t('nav.new'))}</span></button>
+      ${items.slice(0, 3).map(n => `
+        <button class="nav-item ${state.nav === n.id ? 'active' : ''}" data-act="nav" data-val="${n.id}">
+          ${n.ic}<span>${esc(n.label)}</span>
+        </button>`).join('')}
+      <div class="nav-div"></div>
+      ${items.slice(3).map(n => `
+        <button class="nav-item ${state.nav === n.id ? 'active' : ''}" data-act="nav" data-val="${n.id}">
+          ${n.ic}<span>${esc(n.label)}</span>
+        </button>`).join('')}
+      ${quotaText ? `
+        <div class="quota-card">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg-muted)">${ICONS.cloud}<span>${esc(t('quota.title'))}</span></div>
+          ${q.limit ? `<div class="quota-bar"><div class="quota-fill" style="width:${pct}%"></div></div>` : ''}
+          <div class="quota-txt">${esc(quotaText)}</div>
+        </div>` : ''}`;
+  }
+
+  function renderBreadcrumbs(){
+    if (state.query.trim()){
+      return `<button class="crumb current">${esc(t('search.prefix', { q: state.query.trim() }))}</button>`;
+    }
+    if (state.nav !== 'mydrive' && state.nav !== 'shared_drives'){
+      return `<button class="crumb current">${esc(t('nav.' + state.nav))}</button>`;
+    }
+    const rootId = state.nav === 'shared_drives' ? 'sd_root' : 'root';
+    const trail = [{ id: rootId, name: t('nav.' + state.nav), driveId: '' }, ...state.breadcrumbs];
+    return trail.map((c, idx) => `
+      ${idx > 0 ? `<span class="crumb-sep">${ICONS.chevRight}</span>` : ''}
+      <button class="crumb ${idx === trail.length - 1 ? 'current' : ''}" data-act="crumb" data-id="${esc(c.id)}" data-drive="${esc(c.driveId || '')}">${esc(c.name)}</button>
+    `).join('');
+  }
+
+  function renderFileList(){
+    if (state.loadingList && !state.files.length){
+      return `<div class="sk-list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`;
+    }
+    const list = state.files;
+    if (!list.length){
+      const key = state.query.trim() ? 'search' : state.nav === 'trash' ? 'trash' : 'folder';
+      return `
+        <div class="empty-state">
+          ${fileIcon('folder', 40, false)}
+          <h4>${esc(t(`empty.${key}.t`))}</h4>
+          <p>${esc(t(`empty.${key}.d`))}</p>
+          ${key === 'folder' ? `<button class="btn btn-primary btn-sm" style="margin-top:6px" data-act="trigger-upload">${ICONS.upload}<span>${esc(t('new.upload'))}</span></button>` : ''}
+        </div>`;
+    }
+
+    if (state.viewMode === 'list'){
+      const allSel = list.every(x => state.selected.has(x.id));
+      return `
+        <div class="gd-list-head">
+          <button class="cb ${allSel ? 'checked' : ''}" style="opacity:1" data-act="toggle-select-all" aria-label="Select all">${allSel ? ICONS.check : ''}</button>
+          <button class="sort-head-btn" data-act="sort" data-val="name">${esc(t('col.name'))}${state.sortBy === 'name' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
+          <div class="col-owner">${esc(t('col.owner'))}</div>
+          <button class="sort-head-btn" data-act="sort" data-val="modified">${esc(t('col.modified'))}${state.sortBy === 'modified' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
+          <button class="sort-head-btn col-size" data-act="sort" data-val="size">${esc(t('col.size'))}${state.sortBy === 'size' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
+          <div></div>
+        </div>
+        ${list.map(it => {
+          const sel = state.selected.has(it.id);
+          const att = state.attached.has(it.id);
+          const ownerLabel = it.ownerName || it.ownerEmail || '—';
+          return `
+            <div class="gd-row ${sel ? 'selected' : ''}" data-item-row="${esc(it.id)}">
+              <button class="cb ${sel ? 'checked' : ''}" data-act="toggle-select" data-id="${esc(it.id)}" aria-label="Select">${sel ? ICONS.check : ''}</button>
+              <div class="file-cell" data-act="row-click" data-id="${esc(it.id)}">
+                ${fileIcon(it.kind, 20, it.shared)}
+                <div class="file-name-wrap">
+                  <div class="file-name">
+                    <span class="txt">${esc(it.name)}</span>
+                    ${it.starred ? ICONS.starFill : ''}
+                    ${it.shared && !it.isFolder ? `<span style="color:var(--fg-subtle);display:inline-flex">${ICONS.people}</span>` : ''}
+                    ${att ? `<span class="badge-ctx">Larry</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="col-muted col-owner">
+                <span class="owner-pill"><span class="owner-dot" style="background:${colorFor(ownerLabel)}">${esc(initialsOf(ownerLabel))}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(ownerLabel)}</span></span>
+              </div>
+              <div class="col-muted">${esc(fmtTime(it.modifiedTime))}</div>
+              <div class="col-muted col-size">${esc(fmtSize(it.size))}</div>
+              <div class="row-actions">
+                ${!it.trashed ? `
+                  <button class="icon-btn sm hover-only" data-act="toggle-attach" data-id="${esc(it.id)}" title="${esc(t('act.attach'))}">${ICONS.paperclip}</button>
+                  ${!it.isFolder ? `<button class="icon-btn sm hover-only" data-act="download" data-id="${esc(it.id)}" title="${esc(t('act.download'))}">${ICONS.download}</button>` : ''}
+                ` : `
+                  <button class="icon-btn sm hover-only" data-act="restore" data-id="${esc(it.id)}" title="${esc(t('act.restore'))}">${ICONS.restore}</button>
+                `}
+                <button class="icon-btn sm" data-act="open-item-menu" data-id="${esc(it.id)}" title="More">${ICONS.more}</button>
+              </div>
+            </div>`;
+        }).join('')}
+        ${state.nextPageToken ? `<div class="load-more"><button class="btn btn-sm" data-act="load-more">${esc(t('load.more'))}</button></div>` : ''}`;
+    }
+
+    const folders = list.filter(x => x.isFolder);
+    const files = list.filter(x => !x.isFolder);
+    let html = '';
+    if (folders.length){
+      html += `<div class="grid-section-title">${esc(t('section.folders'))}</div><div class="folder-grid">` +
+        folders.map(it => `
+          <div class="folder-card ${state.selected.has(it.id) ? 'selected' : ''}" data-act="row-click" data-id="${esc(it.id)}">
+            ${fileIcon('folder', 20, it.shared)}
+            <span class="fc-name">${esc(it.name)}</span>
+            ${it.starred ? ICONS.starFill : ''}
+            <button class="icon-btn sm" data-act="open-item-menu" data-id="${esc(it.id)}">${ICONS.more}</button>
+          </div>`).join('') + '</div>';
+    }
+    if (files.length){
+      html += `<div class="grid-section-title">${esc(t('section.files'))}</div><div class="file-grid">` +
+        files.map(it => `
+          <div class="file-card ${state.selected.has(it.id) ? 'selected' : ''}" data-act="row-click" data-id="${esc(it.id)}">
+            <div class="file-card-head">
+              ${fileIcon(it.kind, 18, it.shared)}
+              <span class="file-card-name">${esc(it.name)}</span>
+              <button class="icon-btn sm" data-act="open-item-menu" data-id="${esc(it.id)}">${ICONS.more}</button>
+            </div>
+            ${renderGridThumb(it)}
+            <div class="file-card-foot">
+              <span>${esc(fmtTime(it.modifiedTime))}</span>
+              <span>${state.attached.has(it.id) ? '<span class="badge-ctx">Larry</span>' : esc(fmtSize(it.size))}</span>
+            </div>
+          </div>`).join('') + '</div>';
+    }
+    if (state.nextPageToken){
+      html += `<div class="load-more"><button class="btn btn-sm" data-act="load-more">${esc(t('load.more'))}</button></div>`;
+    }
+    return html;
+  }
+
+  function renderGridThumb(it){
+    if (it.kind === 'sheet'){
+      return `<div class="file-thumb"><div class="thumb-table"><div class="thumb-cell head"></div><div class="thumb-cell head"></div><div class="thumb-cell head"></div><div class="thumb-cell"></div><div class="thumb-cell"></div><div class="thumb-cell"></div><div class="thumb-cell"></div><div class="thumb-cell"></div><div class="thumb-cell"></div></div></div>`;
+    }
+    if (it.kind === 'slide'){
+      return `<div class="file-thumb" style="align-items:center"><div style="width:74%;height:11px;border-radius:4px;background:color-mix(in srgb,var(--slide-yellow) 36%,transparent)"></div><div style="width:52%;height:6px;border-radius:3px;background:var(--surface-3)"></div></div>`;
+    }
+    if (it.kind === 'image' || it.kind === 'video'){
+      return `<div class="file-thumb" style="align-items:center">${fileIcon(it.kind, 30, false)}</div>`;
+    }
+    return `<div class="file-thumb"><div class="thumb-line" style="width:68%;background:color-mix(in srgb,var(--doc-blue) 28%,var(--surface-3))"></div><div class="thumb-line" style="width:94%"></div><div class="thumb-line" style="width:82%"></div><div class="thumb-line" style="width:58%"></div></div>`;
+  }
+
+  function renderContextBar(){
+    if (!state.attached.size) return '';
+    return `
+      <div class="larry-ctx-bar">
+        <span class="larry-ctx-label">${ICONS.paperclip}<span>${esc(t('ctx.label'))}</span></span>
+        <div class="ctx-pills">
+          ${[...state.attached.values()].map(a => `
+            <span class="ctx-pill">${fileIcon(a.kind || 'other', 13, false)}<span>${esc(a.label)}</span><button data-act="toggle-attach" data-id="${esc(a.id)}" aria-label="Remove">${ICONS.close}</button></span>
+          `).join('')}
+        </div>
+        <button class="btn btn-sm btn-ghost" data-act="clear-attached">${esc(t('ctx.clear'))}</button>
+      </div>`;
+  }
+
+  function renderInspector(){
+    if (!state.inspectorId) return '';
+    const d = state.inspectorDetail;
+    const it = d?.file || state.files.find(x => x.id === state.inspectorId);
+    if (!it) return '';
+    const comments = d?.comments || [];
+    const revisions = d?.revisions || [];
+    const caps = Object.entries(it.capabilities || {}).filter(([, v]) => v === true).map(([k]) => k).slice(0, 6);
+    const attached = state.attached.has(it.id);
+
+    return `
+      <div class="drawer">
+        <div class="drawer-head">
+          ${fileIcon(it.kind, 20, it.shared)}
+          <div class="drawer-title">${esc(it.name)}</div>
+          <button class="icon-btn sm" data-act="close-inspector">${ICONS.close}</button>
+        </div>
+        <div class="drawer-tabs">
+          <button class="drawer-tab ${state.inspectorTab === 'details' ? 'active' : ''}" data-act="inspector-tab" data-val="details">${esc(t('drawer.details'))}</button>
+          <button class="drawer-tab ${state.inspectorTab === 'comments' ? 'active' : ''}" data-act="inspector-tab" data-val="comments">${esc(t('drawer.comments'))} (${comments.length})</button>
+        </div>
+        <div class="drawer-body">
+          ${state.inspectorLoading && !d ? `<div class="sk-list"><div class="sk" style="height:80px"></div><div class="sk"></div><div class="sk"></div></div>` :
+            state.inspectorTab === 'details' ? `
+              ${d?.preview?.readable && d.preview.text ? `<div class="preview-box">${esc(d.preview.text.slice(0, 1200))}</div>` : ''}
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn btn-tonal" data-act="toggle-attach" data-id="${esc(it.id)}">${ICONS.paperclip}<span>${esc(attached ? t('act.detach') : t('act.attach'))}</span></button>
+                ${!it.isFolder ? `<button class="btn btn-sm" data-act="download" data-id="${esc(it.id)}">${ICONS.download}<span>${esc(t('act.download'))}</span></button>` : ''}
+                <button class="btn btn-sm" data-act="open-share" data-id="${esc(it.id)}">${ICONS.share}<span>${esc(t('act.share'))}</span></button>
+              </div>
+              <div class="meta-grid">
+                <div class="meta-k">${esc(t('drawer.type'))}</div><div class="meta-v">${esc(t('type.' + it.kind))}</div>
+                <div class="meta-k">${esc(t('drawer.size'))}</div><div class="meta-v">${esc(fmtSize(it.size))}</div>
+                <div class="meta-k">${esc(t('drawer.owner'))}</div><div class="meta-v">${esc(it.ownerEmail || it.ownerName || '—')}</div>
+                <div class="meta-k">${esc(t('drawer.modified'))}</div><div class="meta-v">${esc(fmtTime(it.modifiedTime))}</div>
+                <div class="meta-k">${esc(t('drawer.id'))}</div><div class="meta-v"><code>${esc(it.id)}</code></div>
+              </div>
+              ${caps.length ? `<div><div class="field-lbl">${esc(t('drawer.caps'))}</div><div class="cap-chips">${caps.map(c => `<span class="cap-chip">${esc(c)}</span>`).join('')}</div></div>` : ''}
+              ${revisions.length ? `<div><div class="field-lbl">${esc(t('drawer.revisions'))}</div><div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg-muted)">${revisions.slice(0, 5).map(r => `<div>• ${esc(fmtTime(r.modifiedTime))} · ${esc(r.lastModifyingUser?.displayName || r.lastModifyingUser?.emailAddress || r.id)}</div>`).join('')}</div></div>` : ''}
+            ` : `
+              ${comments.length ? comments.map(c => `
+                <div class="comment-item ${c.resolved ? 'resolved' : ''}">
+                  <div class="comment-head">
+                    <span class="comment-author">${esc(c.author?.displayName || 'User')}</span>
+                    <span class="comment-time">${esc(fmtTime(c.modifiedTime || c.createdTime))}</span>
+                  </div>
+                  <div class="comment-text">${esc(c.content)}</div>
+                  <div style="display:flex;justify-content:flex-end">
+                    ${c.resolved
+                      ? `<span style="font-size:11px;color:var(--success)">✓ ${esc(t('drawer.resolved'))}</span>`
+                      : `<button class="btn-ghost" style="font-size:11px;padding:2px 6px;border-radius:6px" data-act="resolve-comment" data-id="${esc(it.id)}" data-cid="${esc(c.id)}">${esc(t('drawer.resolve'))}</button>`}
+                  </div>
+                </div>`).join('') : `<div style="text-align:center;padding:24px 0;color:var(--fg-subtle)">${esc(t('drawer.no_comments'))}</div>`}
+              <div class="comment-form">
+                <input id="commentInput" placeholder="${esc(t('drawer.add_comment'))}">
+                <button class="btn btn-primary btn-sm" data-act="add-comment" data-id="${esc(it.id)}">${esc(t('drawer.send'))}</button>
+              </div>
+            `}
+        </div>
+      </div>`;
+  }
+
+  function renderTransferTray(){
+    if (!state.transfers.length) return '';
+    return `
+      <div class="transfer-tray">
+        <div class="transfer-head">
+          <span>${esc(t('transfer.title', { n: state.transfers.length }))}</span>
+          <button class="icon-btn sm" style="width:22px;height:22px" data-act="clear-transfers">${ICONS.close}</button>
+        </div>
+        <div class="transfer-list">
+          ${state.transfers.map(tr => `
+            <div class="transfer-item">
+              <div class="transfer-row">
+                ${tr.dir === 'up' ? ICONS.upload : ICONS.download}
+                <span class="transfer-name">${esc(tr.name)}</span>
+                <span style="font-size:11px;color:${tr.err ? 'var(--danger)' : tr.done ? 'var(--success)' : 'var(--fg-subtle)'}">${tr.err ? '!' : tr.done ? '✓' : tr.pct + '%'}</span>
+              </div>
+              <div class="transfer-prog ${tr.err ? 'err' : tr.done ? 'done' : ''}"><div style="width:${tr.pct}%"></div></div>
+              <div class="transfer-path">${esc(tr.err || (tr.done ? (tr.dir === 'up' ? t('transfer.done_up') : t('transfer.done_dl', { path: tr.path })) : (tr.dir === 'up' ? t('transfer.uploading') : t('transfer.downloading'))))}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function renderMenu(){
+    if (!state.menu) return '';
+    const m = state.menu;
+    let body = '';
+    if (m.type === 'new'){
+      body = `
+        <button class="menu-item" data-act="open-mkdir">${ICONS.folderPlus}<span>${esc(t('new.folder'))}</span></button>
+        <button class="menu-item" data-act="trigger-upload">${ICONS.upload}<span>${esc(t('new.upload'))}</span></button>
+        <div class="menu-sep"></div>
+        <button class="menu-item" data-act="create-ws" data-kind="doc">${fileIcon('doc', 16)}<span>${esc(t('new.doc'))}</span></button>
+        <button class="menu-item" data-act="create-ws" data-kind="sheet">${fileIcon('sheet', 16)}<span>${esc(t('new.sheet'))}</span></button>
+        <button class="menu-item" data-act="create-ws" data-kind="slide">${fileIcon('slide', 16)}<span>${esc(t('new.slide'))}</span></button>`;
+    } else if (m.type === 'account'){
+      const acct = state.auth?.account;
+      const accounts = state.auth?.accounts || [];
+      const q = state.quota;
+      const pct = q && q.limit ? Math.min(100, Math.round((q.usage / q.limit) * 100)) : 0;
+      body = `
+        <div class="menu-head">
+          <div style="display:flex;align-items:center;gap:9px">
+            ${avatarHtml(acct, 34)}
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:13px">${esc(acct?.name || '')}</div>
+              <div style="font-size:11.5px;color:var(--fg-subtle);overflow:hidden;text-overflow:ellipsis">${esc(acct?.email || '')}</div>
+            </div>
+          </div>
+          ${q && q.limit ? `<div class="quota-bar" style="margin-top:10px"><div class="quota-fill" style="width:${pct}%"></div></div><div style="font-size:11px;color:var(--fg-muted)">${esc(t('quota.used', { used: fmtSize(q.usage), total: fmtSize(q.limit) }))}</div>` : ''}
+        </div>
+        <div class="menu-sep"></div>
+        <button class="menu-item" data-act="open-dldir">${ICONS.download}<span style="overflow:hidden;text-overflow:ellipsis">${esc(t('acct.dl_dir'))}</span></button>
+        ${accounts.length > 1 ? `<div class="menu-sep"></div>` + accounts.map(a => `
+          <button class="menu-item" data-act="switch-account" data-email="${esc(a.email)}">
+            ${avatarHtml(a, 20)}
+            <span style="overflow:hidden;text-overflow:ellipsis">${esc(a.email)}</span>
+            ${a.email === acct?.email ? `<span class="m-sub" style="color:var(--accent)">✓</span>` : ''}
+          </button>`).join('') : ''}
+        <div class="menu-sep"></div>
+        <button class="menu-item" data-act="add-account">${ICONS.people}<span>${esc(t('acct.add'))}</span></button>
+        <button class="menu-item danger" data-act="signout">${ICONS.close}<span>${esc(t('acct.signout'))}</span></button>`;
+    } else if (m.type === 'item'){
+      const it = state.files.find(x => x.id === m.itemId);
+      if (!it) return '';
+      if (it.trashed){
+        body = `
+          <button class="menu-item" data-act="restore" data-id="${esc(it.id)}">${ICONS.restore}<span>${esc(t('act.restore'))}</span></button>
+          <button class="menu-item danger" data-act="delete-forever" data-id="${esc(it.id)}">${ICONS.trash}<span>${esc(t('act.delete_forever'))}</span></button>`;
+      } else {
+        body = `
+          <button class="menu-item" data-act="toggle-attach" data-id="${esc(it.id)}">${ICONS.paperclip}<span>${esc(state.attached.has(it.id) ? t('act.detach') : t('act.attach'))}</span></button>
+          <div class="menu-sep"></div>
+          ${!it.isFolder ? `<button class="menu-item" data-act="download" data-id="${esc(it.id)}">${ICONS.download}<span>${esc(it.isWorkspace ? t('act.export') : t('act.download'))}</span></button>` : ''}
+          <button class="menu-item" data-act="open-share" data-id="${esc(it.id)}">${ICONS.share}<span>${esc(t('act.share'))}</span></button>
+          <button class="menu-item" data-act="open-rename" data-id="${esc(it.id)}">${ICONS.rename}<span>${esc(t('act.rename'))}</span></button>
+          <button class="menu-item" data-act="open-move" data-id="${esc(it.id)}">${ICONS.move}<span>${esc(t('act.move'))}</span></button>
+          ${!it.isFolder ? `<button class="menu-item" data-act="copy-item" data-id="${esc(it.id)}">${ICONS.copy}<span>${esc(t('act.copy'))}</span></button>` : ''}
+          <button class="menu-item" data-act="toggle-star" data-id="${esc(it.id)}">${it.starred ? ICONS.starFill : ICONS.star}<span>${esc(it.starred ? t('act.unstar') : t('act.star'))}</span></button>
+          <button class="menu-item" data-act="open-inspector" data-id="${esc(it.id)}">${ICONS.info}<span>${esc(t('act.details'))}</span></button>
+          <button class="menu-item" data-act="open-web" data-url="${esc(it.webViewLink)}">${ICONS.ext}<span>${esc(t('act.open_web'))}</span></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" data-act="trash-item" data-id="${esc(it.id)}">${ICONS.trash}<span>${esc(t('act.trash'))}</span></button>`;
+      }
+    }
+    return `<div class="menu-pop" style="left:${m.x}px;top:${m.y}px">${body}</div>`;
+  }
+
+  function renderModal(){
+    if (!state.modal) return '';
+    const m = state.modal;
+    let inner = '';
+    if (m.type === 'mkdir'){
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.mkdir.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${ICONS.close}</button></div>
+        <div class="modal-body"><input class="text-input" id="modalTextInput" value="${esc(m.value || '')}" placeholder="${esc(t('modal.mkdir.ph'))}"></div>
+        <div class="modal-foot"><button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button><button class="btn btn-primary" data-act="confirm-mkdir">${esc(t('modal.create'))}</button></div>`;
+    } else if (m.type === 'rename'){
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.rename.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${ICONS.close}</button></div>
+        <div class="modal-body"><input class="text-input" id="modalTextInput" value="${esc(m.value || '')}"></div>
+        <div class="modal-foot"><button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button><button class="btn btn-primary" data-act="confirm-rename">${esc(t('modal.save'))}</button></div>`;
+    } else if (m.type === 'dldir'){
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.dldir.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${ICONS.close}</button></div>
+        <div class="modal-body"><input class="text-input" id="modalTextInput" value="${esc(m.value || '')}" placeholder="${esc(t('modal.dldir.ph'))}"></div>
+        <div class="modal-foot"><button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button><button class="btn btn-primary" data-act="confirm-dldir">${esc(t('modal.save'))}</button></div>`;
+    } else if (m.type === 'export'){
+      const opts = m.file.exportFormats || [];
+      const picked = m.format || opts[0]?.ext || 'pdf';
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.export.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${ICONS.close}</button></div>
+        <div class="modal-body">
+          <div class="format-grid">
+            ${opts.map(o => `<button class="format-opt ${picked === o.ext ? 'active' : ''}" data-act="pick-export-fmt" data-val="${esc(o.ext)}"><strong>${esc(o.label)}</strong></button>`).join('')}
+          </div>
+          <div class="alert-box info">${ICONS.download}<span>${esc(t('modal.export.dir', { dir: state.auth?.downloadDir || '' }))}</span></div>
+        </div>
+        <div class="modal-foot"><button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button><button class="btn btn-primary" data-act="confirm-export">${esc(t('modal.export.btn'))}</button></div>`;
+    } else if (m.type === 'move'){
+      const folders = [{ id: 'root', name: t('nav.mydrive'), shared: false }, ...(m.folders || [])];
+      const destId = m.destId || 'root';
+      const destObj = folders.find(f => f.id === destId);
+      const showWarn = m.sourceShared && (!destObj || !destObj.shared);
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.move.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${ICONS.close}</button></div>
+        <div class="modal-body">
+          ${m.loading ? `<div class="sk"></div><div class="sk"></div>` : `
+            <div class="folder-pick-list">
+              ${folders.map(f => `<button class="folder-pick-item ${destId === f.id ? 'active' : ''}" data-act="pick-move-dest" data-val="${esc(f.id)}">${fileIcon('folder', 18, f.shared)}<span>${esc(f.name)}</span></button>`).join('')}
+            </div>
+            ${showWarn ? `<div class="alert-box warn">${ICONS.warn}<span>${esc(t('modal.move.warn'))}</span></div>` : ''}`}
+        </div>
+        <div class="modal-foot"><button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button><button class="btn btn-primary" data-act="confirm-move">${esc(t('modal.move.btn'))}</button></div>`;
+    } else if (m.type === 'share'){
+      const perms = m.permissions || [];
+      const anyonePerm = perms.find(p => p.type === 'anyone');
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.share.title'))} · ${esc(m.file.name)}</h3><button class="icon-btn sm" data-act="close-modal">${ICONS.close}</button></div>
+        <div class="modal-body">
+          <div style="display:flex;gap:6px">
+            <input class="text-input" id="shareEmailInput" placeholder="${esc(t('modal.share.add_ph'))}" style="flex:1">
+            <select class="select-input" id="shareRoleSelect">
+              <option value="reader">${esc(t('role.reader'))}</option>
+              <option value="commenter">${esc(t('role.commenter'))}</option>
+              <option value="writer">${esc(t('role.writer'))}</option>
+            </select>
+            <button class="btn btn-primary" data-act="add-collab" data-id="${esc(m.file.id)}">${esc(t('modal.share.add'))}</button>
+          </div>
+          <div>
+            <div class="field-lbl">${esc(t('modal.share.people'))}</div>
+            ${m.loading ? `<div class="sk"></div>` : perms.filter(p => p.type !== 'anyone').map(p => `
+              <div class="collab-row">
+                <span class="owner-dot" style="background:${colorFor(p.emailAddress || p.displayName || 'U')};width:24px;height:24px;font-size:10px">${esc(initialsOf(p.displayName || p.emailAddress || 'U'))}</span>
+                <div class="collab-info">
+                  <div class="collab-email">${esc(p.emailAddress || p.displayName || p.domain || p.type)}</div>
+                  <div class="collab-role">${esc(t('role.' + p.role))}</div>
+                </div>
+                ${p.role !== 'owner' ? `<button class="icon-btn sm" data-act="rm-collab" data-id="${esc(m.file.id)}" data-pid="${esc(p.id)}">${ICONS.close}</button>` : ''}
+              </div>`).join('')}
+          </div>
+          <div>
+            <div class="field-lbl">${esc(t('modal.share.general'))}</div>
+            <select class="select-input" style="width:100%" id="generalAccessSelect" data-id="${esc(m.file.id)}" data-anyone-pid="${esc(anyonePerm?.id || '')}">
+              <option value="restricted" ${!anyonePerm ? 'selected' : ''}>${esc(t('modal.share.restricted'))}</option>
+              <option value="anyone" ${anyonePerm ? 'selected' : ''}>${esc(t('modal.share.anyone'))}</option>
+            </select>
+            ${anyonePerm ? `<div class="alert-box warn" style="margin-top:8px">${ICONS.warn}<span>${esc(t('modal.share.anyone_warn'))}</span></div>` : ''}
+          </div>
+        </div>
+        <div class="modal-foot" style="justify-content:space-between">
+          <button class="btn" data-act="copy-link" data-url="${esc(m.file.webViewLink)}">${ICONS.link}<span>${esc(t('modal.share.copy_link'))}</span></button>
+          <button class="btn btn-primary" data-act="close-modal">${esc(t('modal.confirm'))}</button>
+        </div>`;
+    } else if (m.type === 'empty_trash'){
+      inner = `
+        <div class="modal-head"><h3>${esc(t('modal.empty_trash.title'))}</h3><button class="icon-btn sm" data-act="close-modal">${ICONS.close}</button></div>
+        <div class="modal-body"><div class="alert-box danger">${ICONS.warn}<span>${esc(t('modal.empty_trash.desc'))}</span></div></div>
+        <div class="modal-foot"><button class="btn" data-act="close-modal">${esc(t('modal.cancel'))}</button><button class="btn btn-danger" data-act="confirm-empty-trash">${esc(t('modal.empty_trash.btn'))}</button></div>`;
+    }
+    return `<div class="modal-backdrop" data-act="modal-backdrop"><div class="modal">${inner}</div></div>`;
+  }
+
+  function render(){
+    document.documentElement.dataset.theme = state.theme;
+    document.documentElement.dataset.lang = state.lang;
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    const app = document.getElementById('app');
+    app.classList.toggle('is-narrow', state.isNarrow);
+
+    if (state.mode === 'loading'){
+      app.innerHTML = `<div class="login-wrap"><div class="login-head">${driveMark(42)}</div></div>`;
+      return;
+    }
+    if (state.mode === 'signed_out'){
+      app.innerHTML = renderLogin();
+      return;
+    }
+    if (state.mode === 'error' && !state.files.length){
+      app.innerHTML = `
+        <div class="login-wrap">
+          <div class="login-card">
+            <div class="login-head">${driveMark(40)}<h2>${esc(t('brand'))}</h2></div>
+            <div class="alert-box danger">${ICONS.warn}<span>${esc(state.error)}</span></div>
+            <button class="login-btn-primary" data-act="retry">${esc(t('err.retry'))}</button>
+            <button class="login-btn-sec" data-act="signout">${esc(t('acct.signout'))}</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const hadSearchFocus = document.activeElement?.id === 'driveSearch';
+    const caretPos = hadSearchFocus ? document.activeElement.selectionStart : null;
+    const prevScroll = document.querySelector('.gd-content')?.scrollTop || 0;
+
+    const acct = state.auth?.account;
+    const selIds = [...state.selected].filter(id => state.files.some(x => x.id === id));
+    const filters = [
+      { id: 'all', label: t('filter.all') },
+      { id: 'folder', label: t('filter.folder') },
+      { id: 'doc', label: t('filter.doc') },
+      { id: 'sheet', label: t('filter.sheet') },
+      { id: 'slide', label: t('filter.slide') },
+      { id: 'pdf', label: t('filter.pdf') },
+      { id: 'image', label: t('filter.image') },
+    ];
+
+    app.innerHTML = `
+      <div class="gd-header">
+        <button class="gd-brand" data-act="nav" data-val="mydrive">${driveMark(22)}<span>${esc(t('brand'))}</span></button>
+        <div class="gd-search">
+          <span style="color:var(--fg-muted);display:inline-flex">${ICONS.search}</span>
+          <input id="driveSearch" value="${esc(state.query)}" placeholder="${esc(t('search.placeholder'))}">
+          ${state.query ? `<button class="icon-btn sm" data-act="clear-search">${ICONS.close}</button>` : ''}
+        </div>
+        <div class="gd-hdr-actions">
+          <button class="icon-btn" data-act="refresh" title="Refresh"><span class="${state.refreshing ? 'spin' : ''}" style="display:inline-flex">${ICONS.refresh}</span></button>
+          <button class="icon-btn" data-act="toggle-view" title="Toggle view">${state.viewMode === 'list' ? ICONS.grid : ICONS.list}</button>
+          <button class="icon-btn ${state.inspectorId ? 'active' : ''}" data-act="toggle-inspector" title="${esc(t('act.details'))}">${ICONS.info}</button>
+          <button class="avatar-btn" data-act="open-account-menu" title="${esc(acct?.email || '')}">${avatarHtml(acct, 26)}</button>
+        </div>
+      </div>
+
+      <div class="compact-nav">${renderNav(true)}</div>
+
+      <div class="gd-body">
+        <aside class="gd-sidebar">${renderNav(false)}</aside>
+
+        <main class="gd-main">
+          <div class="gd-toolbar">
+            <div class="gd-toolbar-row">
+              <div class="breadcrumbs">${renderBreadcrumbs()}</div>
+              <button class="f-chip" data-act="cycle-sort">${ICONS.sort}<span>${esc(t('sort.' + state.sortBy))}</span></button>
+            </div>
+            <div class="filter-row">
+              ${filters.map(f => `<button class="f-chip ${state.mimeKind === f.id ? 'active' : ''}" data-act="type-filter" data-val="${f.id}">${esc(f.label)}</button>`).join('')}
+            </div>
+          </div>
+
+          ${selIds.length ? `
+            <div class="sel-bar">
+              <button class="icon-btn sm" data-act="clear-selection">${ICONS.close}</button>
+              <span class="sel-cnt">${esc(t('sel.count', { n: selIds.length }))}</span>
+              ${state.nav !== 'trash' ? `
+                <button class="btn btn-tonal" data-act="batch-attach">${ICONS.paperclip}<span>${esc(t('act.attach'))}</span></button>
+                <button class="icon-btn sm" data-act="batch-download" title="${esc(t('act.download'))}">${ICONS.download}</button>
+                <button class="icon-btn sm" data-act="batch-move" title="${esc(t('act.move'))}">${ICONS.move}</button>
+                <button class="icon-btn sm" data-act="batch-trash" title="${esc(t('act.trash'))}">${ICONS.trash}</button>
+              ` : `
+                <button class="btn btn-tonal" data-act="batch-restore">${ICONS.restore}<span>${esc(t('act.restore'))}</span></button>
+              `}
+            </div>` : ''}
+
+          ${state.nav === 'trash' && state.files.length ? `
+            <div class="trash-banner">
+              <span>${esc(t('trash.banner'))}</span>
+              <button class="btn btn-sm" data-act="open-empty-trash">${esc(t('act.empty_trash'))}</button>
+            </div>` : ''}
+
+          <div class="gd-content">${renderFileList()}</div>
+
+          ${renderContextBar()}
+          ${renderInspector()}
+        </main>
+      </div>
+
+      ${state.dragOver ? `<div class="drop-overlay">${ICONS.upload}<strong>${esc(t('drop.title'))}</strong></div>` : ''}
+      ${renderTransferTray()}
+      ${renderMenu()}
+      ${renderModal()}
+    `;
+
+    hydrateAvatars();
+    const scroller = document.querySelector('.gd-content');
+    if (scroller) scroller.scrollTop = prevScroll;
+    if (hadSearchFocus){
+      const inp = document.getElementById('driveSearch');
+      if (inp){ inp.focus(); if (caretPos != null) inp.setSelectionRange(caretPos, caretPos); }
+    }
+    if (state.modal && (state.modal.type === 'mkdir' || state.modal.type === 'rename' || state.modal.type === 'dldir')){
+      const inp = document.getElementById('modalTextInput');
+      if (inp && document.activeElement !== inp){ inp.focus(); inp.select(); }
+    }
+  }
+
+  function openAnchoredMenu(type, anchorEl, extra = {}){
+    const appRect = document.getElementById('app').getBoundingClientRect();
+    const r = anchorEl.getBoundingClientRect();
+    const menuW = 224;
+    const menuH = type === 'item' ? 310 : 230;
+    let x = r.left - appRect.left;
+    if (x + menuW > appRect.width - 8) x = Math.max(8, r.right - appRect.left - menuW);
+    let y = r.bottom - appRect.top + 4;
+    if (y + menuH > appRect.height - 8) y = Math.max(8, r.top - appRect.top - Math.min(menuH, 230));
+    state.menu = { type, x: Math.round(x), y: Math.round(y), ...extra };
+    render();
+  }
+
+  /* ---------- Event Delegation ---------- */
+  let lastClickId = null, lastClickTs = 0;
+
+  document.addEventListener('click', async (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el){
+      if (state.menu && !e.target.closest('.menu-pop')){ state.menu = null; render(); }
+      return;
+    }
+
+    const act = el.dataset.act;
+    const id = el.dataset.id;
+    const val = el.dataset.val;
+    const keepMenu = act === 'open-new-menu' || act === 'open-account-menu' || act === 'open-item-menu';
+    if (!keepMenu) state.menu = null;
+
+    switch (act){
+      /* Login */
+      case 'login-google':
+        if (state.auth?.hasClientId) await beginOAuthSignIn();
+        else { state.loginStep = 'config'; state.loginError = ''; render(); }
+        break;
+      case 'login-config':
+        state.loginStep = 'config'; state.loginError = ''; render(); break;
+      case 'login-token':
+        state.loginStep = 'token'; state.loginError = ''; state.tokenInput = ''; render(); break;
+      case 'login-back':
+        state.loginStep = 'idle'; state.loginError = ''; render(); break;
+      case 'login-scope':
+        state.loginScope = val; render(); break;
+      case 'pick-cred-json':
+        document.getElementById('credInput').click(); break;
+      case 'oauth-continue':
+        if (!state.clientIdInput.trim() && !state.auth?.hasClientId){
+          state.loginError = t('login.need_cid'); render(); break;
+        }
+        await beginOAuthSignIn(); break;
+      case 'oauth-reopen':
+        if (state.pendingOAuth?.authUrl) openExternal(state.pendingOAuth.authUrl);
+        break;
+      case 'oauth-cancel':
+        stopOAuthPoll();
+        await appCall('panel_cancel_oauth', {}).catch(() => {});
+        state.pendingOAuth = null; state.loginStep = 'idle'; render(); break;
+      case 'token-connect': {
+        const tok = state.tokenInput.trim();
+        if (!tok){ state.loginError = t('login.need_token'); render(); break; }
+        state.loginBusy = true; state.loginError = ''; render();
+        try {
+          await appCall('panel_sign_in_token', { token: tok });
+          state.tokenInput = '';
+          toast(t('toast.signed_in'));
+          await loadState();
+        } catch (err) {
+          state.loginError = err instanceof Error ? err.message : String(err);
+        } finally {
+          state.loginBusy = false; render();
+        }
+        break;
+      }
+      case 'add-account':
+        state.mode = 'signed_out'; state.loginStep = 'idle'; state.loginError = ''; render(); break;
+
+      /* Navigation & Listing */
+      case 'retry': await loadState(); break;
+      case 'refresh': await loadState({ silent: true }); toast(t('toast.refreshed')); break;
+      case 'load-more': await loadState({ append: true, silent: true }); break;
+      case 'nav':
+        state.nav = val; state.query = ''; state.selected.clear(); state.inspectorId = null; state.driveId = '';
+        state.folderId = val === 'shared_drives' ? 'sd_root' : 'root';
+        await loadState(); break;
+      case 'crumb':
+        state.folderId = id; state.driveId = el.dataset.drive || ''; state.selected.clear();
+        await loadState(); break;
+      case 'clear-search':
+        state.query = ''; await loadState(); break;
+      case 'type-filter':
+        state.mimeKind = val; await loadState(); break;
+      case 'sort':
+        if (state.sortBy === val) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        else { state.sortBy = val; state.sortDir = val === 'name' ? 'asc' : 'desc'; }
+        await loadState(); break;
+      case 'cycle-sort': {
+        const order = ['modified', 'name', 'size'];
+        state.sortBy = order[(order.indexOf(state.sortBy) + 1) % order.length];
+        state.sortDir = state.sortBy === 'name' ? 'asc' : 'desc';
+        await loadState(); break;
+      }
+      case 'toggle-view':
+        state.viewMode = state.viewMode === 'list' ? 'grid' : 'list'; render(); break;
+      case 'toggle-inspector':
+        if (state.inspectorId){ state.inspectorId = null; state.inspectorDetail = null; render(); }
+        else {
+          const targetId = [...state.selected][0] || state.files[0]?.id;
+          if (targetId) await loadInspector(targetId);
+        }
+        break;
+      case 'close-inspector':
+        state.inspectorId = null; state.inspectorDetail = null; render(); break;
+      case 'inspector-tab':
+        state.inspectorTab = val; render(); break;
+
+      /* Selection & Row clicks */
+      case 'toggle-select':
+        e.stopPropagation();
+        if (state.selected.has(id)) state.selected.delete(id);
+        else state.selected.add(id);
+        render(); break;
+      case 'toggle-select-all': {
+        const allSel = state.files.every(x => state.selected.has(x.id));
+        if (allSel) state.selected.clear();
+        else state.files.forEach(x => state.selected.add(x.id));
+        render(); break;
+      }
+      case 'clear-selection':
+        state.selected.clear(); render(); break;
+      case 'row-click': {
+        if (e.target.closest('button')) return;
+        const it = state.files.find(x => x.id === id);
+        if (!it) return;
+        const now = Date.now();
+        const isDbl = lastClickId === id && (now - lastClickTs) < 420;
+        lastClickId = id; lastClickTs = now;
+        if (isDbl){
+          if (it.isFolder && !it.trashed){
+            state.folderId = it.id;
+            if (it.driveId) state.driveId = it.driveId;
+            if (state.nav !== 'mydrive' && state.nav !== 'shared_drives') state.nav = it.driveId ? 'shared_drives' : 'mydrive';
+            state.query = ''; state.selected.clear(); state.inspectorId = null;
+            await loadState();
+          } else {
+            state.inspectorTab = 'details';
+            await loadInspector(it.id);
+          }
+        } else {
+          state.selected.clear(); state.selected.add(id);
+          if (state.inspectorId) await loadInspector(id);
+          else render();
+        }
+        break;
+      }
+
+      /* Menus */
+      case 'open-new-menu':
+        if (state.menu?.type === 'new'){ state.menu = null; render(); } else openAnchoredMenu('new', el);
+        break;
+      case 'open-account-menu':
+        if (state.menu?.type === 'account'){ state.menu = null; render(); } else openAnchoredMenu('account', el);
+        break;
+      case 'open-item-menu':
+        e.stopPropagation();
+        if (state.menu?.type === 'item' && state.menu.itemId === id){ state.menu = null; render(); } else openAnchoredMenu('item', el, { itemId: id });
+        break;
+
+      /* Account */
+      case 'switch-account':
+        await appCall('panel_switch_account', { email: el.dataset.email });
+        state.folderId = 'root'; state.nav = 'mydrive'; state.selected.clear();
+        toast(t('toast.switched'));
+        await loadState(); break;
+      case 'signout':
+        await appCall('panel_sign_out', {});
+        state.selected.clear(); state.attached.clear(); state.inspectorId = null;
+        toast(t('toast.signed_out'));
+        await loadState(); break;
+      case 'open-dldir':
+        state.modal = { type: 'dldir', value: state.auth?.downloadDir || '' }; render(); break;
+      case 'confirm-dldir': {
+        const dir = (document.getElementById('modalTextInput')?.value || '').trim();
+        await appCall('panel_set_download_dir', { dir });
+        state.modal = null;
+        toast(t('toast.dldir_saved'));
+        await loadState({ silent: true }); break;
+      }
+
+      /* Context attachment */
+      case 'toggle-attach': {
+        e.stopPropagation();
+        const it = state.files.find(x => x.id === id) || state.inspectorDetail?.file || { id, name: state.attached.get(id)?.label || id, kind: 'other' };
+        await toggleAttachFile(it); break;
+      }
+      case 'batch-attach':
+        for (const sid of [...state.selected]){
+          const it = state.files.find(x => x.id === sid);
+          if (it && !state.attached.has(sid)) await toggleAttachFile(it);
+        }
+        break;
+      case 'clear-attached':
+        await clearAllAttached(); break;
+
+      /* Create & Upload */
+      case 'trigger-upload':
+        document.getElementById('uploadInput').click(); break;
+      case 'open-mkdir':
+        state.modal = { type: 'mkdir', value: t('modal.mkdir.ph') }; render(); break;
+      case 'confirm-mkdir': {
+        const name = (document.getElementById('modalTextInput')?.value || '').trim();
+        if (!name) break;
+        const parentId = (state.nav === 'mydrive' || state.nav === 'shared_drives') ? state.folderId : 'root';
+        await appCall('panel_create_folder', { name, parentId });
+        state.modal = null; toast(t('toast.mkdir'));
+        await loadState({ silent: true }); break;
+      }
+      case 'create-ws': {
+        const kind = el.dataset.kind;
+        const parentId = (state.nav === 'mydrive' || state.nav === 'shared_drives') ? state.folderId : 'root';
+        await appCall('panel_create_workspace_file', { kind, name: t('new.' + kind), parentId });
+        toast(t('toast.created_doc'));
+        await loadState({ silent: true }); break;
+      }
+
+      /* Download & Export */
+      case 'download': {
+        e.stopPropagation();
+        const it = state.files.find(x => x.id === id) || state.inspectorDetail?.file;
+        if (!it || it.isFolder) break;
+        if (it.isWorkspace && it.exportFormats?.length){
+          state.modal = { type: 'export', file: it, format: it.exportFormats[0].ext };
+          render();
+        } else {
+          await downloadDriveFile(it, '');
+        }
+        break;
+      }
+      case 'pick-export-fmt':
+        if (state.modal){ state.modal.format = val; render(); } break;
+      case 'confirm-export': {
+        const file = state.modal?.file;
+        const fmt = state.modal?.format || '';
+        state.modal = null; render();
+        if (file) await downloadDriveFile(file, fmt);
+        break;
+      }
+      case 'batch-download': {
+        const targets = [...state.selected].map(sid => state.files.find(x => x.id === sid)).filter(x => x && !x.isFolder);
+        for (const f of targets){
+          await downloadDriveFile(f, f.isWorkspace ? (f.exportFormats?.[0]?.ext || 'pdf') : '');
+        }
+        break;
+      }
+      case 'clear-transfers':
+        state.transfers = []; render(); break;
+
+      /* Rename / Copy / Move / Star / Trash */
+      case 'open-rename': {
+        const it = state.files.find(x => x.id === id);
+        if (it){ state.modal = { type: 'rename', fileId: id, value: it.name }; render(); }
+        break;
+      }
+      case 'confirm-rename': {
+        const name = (document.getElementById('modalTextInput')?.value || '').trim();
+        const fileId = state.modal?.fileId;
+        if (fileId && name){
+          await appCall('panel_rename_file', { fileId, name });
+          toast(t('toast.renamed'));
+        }
+        state.modal = null;
+        await loadState({ silent: true }); break;
+      }
+      case 'copy-item':
+        await appCall('panel_copy_file', { fileId: id });
+        toast(t('toast.copied'));
+        await loadState({ silent: true }); break;
+      case 'open-move':
+      case 'batch-move': {
+        const fileIds = act === 'batch-move' ? [...state.selected] : [id];
+        const first = state.files.find(x => x.id === fileIds[0]);
+        state.modal = { type: 'move', fileIds, destId: 'root', folders: [], sourceShared: false, loading: true };
+        render();
+        try {
+          const res = await appCall('panel_get_folders', { sourceParentId: first?.parents?.[0] || '' });
+          if (state.modal?.type === 'move'){
+            state.modal.folders = (res.folders || []).filter(f => !fileIds.includes(f.id));
+            state.modal.sourceShared = Boolean(res.sourceShared);
+            state.modal.loading = false;
+            render();
+          }
+        } catch (err) {
+          state.modal = null; toast(err instanceof Error ? err.message : String(err)); render();
+        }
+        break;
+      }
+      case 'pick-move-dest':
+        if (state.modal){ state.modal.destId = val; render(); } break;
+      case 'confirm-move': {
+        const fileIds = state.modal?.fileIds || [];
+        const newParentId = state.modal?.destId || 'root';
+        state.modal = null;
+        await appCall('panel_move_file', { fileIds, newParentId });
+        state.selected.clear();
+        toast(t('toast.moved'));
+        await loadState({ silent: true }); break;
+      }
+      case 'toggle-star': {
+        const it = state.files.find(x => x.id === id);
+        if (!it) break;
+        await appCall('panel_toggle_star', { fileId: id, starred: !it.starred });
+        toast(t(!it.starred ? 'toast.star_on' : 'toast.star_off'));
+        await loadState({ silent: true }); break;
+      }
+      case 'trash-item':
+        await appCall('panel_trash_file', { fileIds: [id] });
+        state.selected.delete(id);
+        if (state.inspectorId === id) state.inspectorId = null;
+        toast(t('toast.trashed'));
+        await loadState({ silent: true }); break;
+      case 'batch-trash':
+        await appCall('panel_trash_file', { fileIds: [...state.selected] });
+        state.selected.clear();
+        toast(t('toast.trashed'));
+        await loadState({ silent: true }); break;
+      case 'restore':
+        await appCall('panel_restore_file', { fileIds: [id] });
+        toast(t('toast.restored'));
+        await loadState({ silent: true }); break;
+      case 'batch-restore':
+        await appCall('panel_restore_file', { fileIds: [...state.selected] });
+        state.selected.clear();
+        toast(t('toast.restored'));
+        await loadState({ silent: true }); break;
+      case 'delete-forever':
+        await appCall('panel_delete_forever', { fileId: id });
+        toast(t('toast.deleted'));
+        await loadState({ silent: true }); break;
+      case 'open-empty-trash':
+        state.modal = { type: 'empty_trash' }; render(); break;
+      case 'confirm-empty-trash':
+        state.modal = null;
+        await appCall('panel_empty_trash', { confirm: true });
+        toast(t('toast.emptied'));
+        await loadState({ silent: true }); break;
+
+      /* Share & Comments */
+      case 'open-share': {
+        const file = state.files.find(x => x.id === id) || state.inspectorDetail?.file;
+        if (!file) break;
+        state.modal = { type: 'share', file, permissions: [], loading: true };
+        render();
+        try {
+          const detail = await appCall('panel_get_file_detail', { fileId: id });
+          if (state.modal?.type === 'share'){
+            state.modal.permissions = detail.permissions || [];
+            state.modal.loading = false;
+            render();
+          }
+        } catch (err) {
+          state.modal = null; toast(err instanceof Error ? err.message : String(err)); render();
+        }
+        break;
+      }
+      case 'add-collab': {
+        const email = (document.getElementById('shareEmailInput')?.value || '').trim();
+        const role = document.getElementById('shareRoleSelect')?.value || 'reader';
+        if (!email || !email.includes('@')) break;
+        const res = await appCall('panel_share_add', { fileId: id, type: 'user', email, role });
+        if (state.modal?.type === 'share') state.modal.permissions = res.permissions || [];
+        toast(t('toast.shared_add'));
+        render(); break;
+      }
+      case 'rm-collab': {
+        const res = await appCall('panel_share_remove', { fileId: id, permissionId: el.dataset.pid });
+        if (state.modal?.type === 'share') state.modal.permissions = res.permissions || [];
+        toast(t('toast.shared_rm'));
+        render(); break;
+      }
+      case 'copy-link':
+        try { await navigator.clipboard?.writeText?.(el.dataset.url || ''); } catch {}
+        toast(t('toast.copied_link')); break;
+      case 'open-inspector':
+        state.inspectorTab = 'details';
+        await loadInspector(id); break;
+      case 'add-comment': {
+        const content = (document.getElementById('commentInput')?.value || '').trim();
+        if (!content) break;
+        await appCall('panel_comment_add', { fileId: id, content });
+        toast(t('toast.comment_added'));
+        await loadInspector(id); break;
+      }
+      case 'resolve-comment':
+        await appCall('panel_comment_resolve', { fileId: id, commentId: el.dataset.cid });
+        await loadInspector(id); break;
+      case 'open-web':
+        openExternal(el.dataset.url); break;
+      case 'close-modal':
+        state.modal = null; render(); break;
+      case 'modal-backdrop':
+        if (e.target === el){ state.modal = null; render(); } break;
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const id = e.target?.id;
+    if (id === 'driveSearch'){
+      state.query = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { void loadState(); }, 280);
+    } else if (id === 'cidInput') state.clientIdInput = e.target.value;
+    else if (id === 'csecInput') state.clientSecretInput = e.target.value;
+    else if (id === 'tokenInput') state.tokenInput = e.target.value;
+  });
+
+  document.addEventListener('change', async (e) => {
+    const id = e.target?.id;
+    if (id === 'uploadInput'){
+      const files = e.target.files;
+      e.target.value = '';
+      await uploadLocalFiles(files);
+    } else if (id === 'credInput'){
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const jsonText = await f.text();
+        const res = await appCall('panel_import_credentials', { jsonText });
+        state.auth = res.auth;
+        state.loginError = '';
+        toast(t('toast.cred_loaded'));
+        await beginOAuthSignIn();
+      } catch (err) {
+        state.loginError = err instanceof Error ? err.message : String(err);
+        render();
+      }
+    } else if (id === 'generalAccessSelect'){
+      const fileId = e.target.dataset.id;
+      const anyonePid = e.target.dataset.anyonePid;
+      try {
+        let res;
+        if (e.target.value === 'anyone'){
+          res = await appCall('panel_share_add', { fileId, type: 'anyone', role: 'reader' });
+        } else if (anyonePid){
+          res = await appCall('panel_share_remove', { fileId, permissionId: anyonePid });
+        }
+        if (res && state.modal?.type === 'share') state.modal.permissions = res.permissions || [];
+        toast(t('toast.shared_add'));
+        render();
+      } catch (err) {
+        toast(err instanceof Error ? err.message : String(err));
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape'){
+      if (state.modal){ state.modal = null; render(); }
+      else if (state.menu){ state.menu = null; render(); }
+      else if (state.inspectorId){ state.inspectorId = null; render(); }
+    } else if (e.key === 'Enter'){
+      if (e.target?.id === 'modalTextInput'){
+        if (state.modal?.type === 'mkdir') document.querySelector('[data-act="confirm-mkdir"]')?.click();
+        else if (state.modal?.type === 'rename') document.querySelector('[data-act="confirm-rename"]')?.click();
+        else if (state.modal?.type === 'dldir') document.querySelector('[data-act="confirm-dldir"]')?.click();
+      } else if (e.target?.id === 'commentInput'){
+        document.querySelector('[data-act="add-comment"]')?.click();
+      } else if (e.target?.id === 'tokenInput'){
+        document.querySelector('[data-act="token-connect"]')?.click();
+      }
+    }
+  });
+
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG' || !img.classList?.contains('avatar-img')) return;
+    const src = img.getAttribute('data-avatar') || '';
+    if (src) avatarFailed.add(src);
+    img.remove();
+  }, true);
+
+  /* Drag and drop local files */
+  const appEl = document.getElementById('app');
+  let dragDepth = 0;
+  appEl.addEventListener('dragenter', (e) => {
+    if (state.mode !== 'signed_in') return;
+    e.preventDefault();
+    dragDepth++;
+    if (!state.dragOver){ state.dragOver = true; render(); }
+  });
+  appEl.addEventListener('dragover', (e) => {
+    if (state.mode !== 'signed_in') return;
+    e.preventDefault();
+  });
+  appEl.addEventListener('dragleave', (e) => {
+    if (state.mode !== 'signed_in') return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0 && state.dragOver){ state.dragOver = false; render(); }
+  });
+  appEl.addEventListener('drop', (e) => {
+    if (state.mode !== 'signed_in') return;
+    e.preventDefault();
+    dragDepth = 0;
+    state.dragOver = false;
+    render();
+    void uploadLocalFiles(e.dataTransfer?.files);
+  });
+
+  /* Responsive width observer for Larry Agent Third Pane resize */
+  if (typeof ResizeObserver !== 'undefined'){
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect?.width || window.innerWidth;
+      const next = w < 640;
+      if (next !== state.isNarrow){
+        state.isNarrow = next;
+        render();
+      }
+    });
+    ro.observe(appEl);
+  } else {
+    state.isNarrow = window.innerWidth < 640;
+  }
+
+  /* ---------- Bootstrap SEP-1865 Handshake ---------- */
+  render();
+  hostRpc('ui/initialize', { protocolVersion: '2025-06-18' }, 4000)
+    .then((res) => {
+      if (res && res.hostContext) applyHostContext(res.hostContext);
+      window.parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized' }, '*');
+    })
+    .catch(() => {})
+    .finally(() => {
+      setTimeout(() => {
+        if (!bootLoaded && state.mode === 'loading'){
+          bootLoaded = true;
+          void loadState();
+        }
+      }, 300);
+    });
+})();
+</script>
+</body>
+</html>
