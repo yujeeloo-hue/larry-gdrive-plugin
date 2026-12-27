@@ -342,16 +342,23 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
   position: sticky; top: 0; background: var(--surface); z-index: 4;
 }
 .gd-row{
+  position: relative;
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) 78px 74px 62px 76px;
   align-items: center; gap: 6px;
   min-height: 44px; padding: 5px 8px; border-radius: 10px;
-  border-bottom: 1px solid var(--border-subtle);
   cursor: pointer; transition: background .1s; user-select: none;
 }
-.gd-row:last-child{ border-bottom: 0; }
+.gd-row::after{
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 1px; background: var(--border-subtle);
+  pointer-events: none;
+}
+.gd-row:last-child::after,
+.gd-row.selected::after{ display: none; }
 .gd-row:hover{ background: var(--row-hover); }
-.gd-row.selected{ background: var(--row-selected); border-bottom-color: transparent; }
+.gd-row.selected{ background: var(--row-selected); }
 .gd-row.selected:hover{ background: var(--row-selected-hover); }
 
 .sort-head-btn{ display: inline-flex; align-items: center; gap: 4px; }
