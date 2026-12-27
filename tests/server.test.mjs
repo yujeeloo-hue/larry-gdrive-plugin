@@ -5,7 +5,10 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { createGDrivePluginServer } from "../src/server.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("createGDrivePluginServer MCP RPC", () => {
   it("handles initialize, tools/list, resources/read, and signed-out panel_get_state", async () => {
@@ -20,7 +23,9 @@ describe("createGDrivePluginServer MCP RPC", () => {
     try {
       await srv.handleMessage({ jsonrpc: "2.0", id: 1, method: "initialize", params: { clientInfo: { name: "test" } } });
       const init = sent.pop().result;
+      const manifest = JSON.parse(await fsp.readFile(path.join(ROOT, "plugin.json"), "utf8"));
       assert.equal(init.serverInfo.name, "gdrive");
+      assert.equal(init.serverInfo.version, manifest.version);
       const ep = init.capabilities.extensions["online.larryagent/ui"].entrypoints[0];
       assert.equal(ep.surface, "aux_pane");
       assert.equal(ep.title, "Drive");

@@ -14,7 +14,8 @@ execFileSync(process.execPath, [path.join(ROOT, "scripts", "check-bundle.mjs")],
 
 const manifest = JSON.parse(await readFile(path.join(ROOT, "plugin.json"), "utf8"));
 const slug = manifest.name || "gdrive";
-const version = manifest.version || "0.1.0";
+const version = manifest.version;
+if (!version) throw new Error("plugin.json missing version");
 
 const INCLUDE_FILES = ["plugin.json", "la-plugin.json", "mcp_config.json", "package.json"];
 const INCLUDE_DIRS = ["assets", "src", "ui", "skills", "rules"];

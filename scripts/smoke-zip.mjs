@@ -11,7 +11,8 @@ import { inflateRawSync } from "node:zlib";
 const ROOT = process.env.PLUGIN_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(await fsp.readFile(path.join(ROOT, "plugin.json"), "utf8"));
 const slug = manifest.name || "gdrive";
-const version = manifest.version || "0.1.0";
+const version = manifest.version;
+if (!version) throw new Error("plugin.json missing version");
 const ZIP = path.join(ROOT, "dist", `${slug}-${version}.zip`);
 
 function readZip(buf) {

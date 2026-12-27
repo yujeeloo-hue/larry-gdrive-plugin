@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = process.env.PLUGIN_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifestJson = JSON.parse(await fsp.readFile(path.join(ROOT, "plugin.json"), "utf8"));
 const slug = manifestJson.name || "gdrive";
-const version = manifestJson.version || "0.1.0";
+const version = manifestJson.version;
+if (!version) throw new Error("plugin.json missing version");
 const ZIP = path.resolve(process.env.PLUGIN_ARCHIVE || path.join(ROOT, "dist", `${slug}-${version}.zip`));
 const HOST = process.env.LARRY_AGENT_REPO || path.resolve(ROOT, "..", "LarryAgent");
 

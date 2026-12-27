@@ -5,7 +5,7 @@
 //   - App-only panel tools (`panel_*`) used by ui/pane.html
 // No accounts, tokens, client ids or secrets are bundled; credentials live only under ${PLUGIN_DATA} (0600).
 
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -21,7 +21,7 @@ import { ALL_TOOLS, createToolHandlers } from "./tools.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PLUGIN_ROOT = process.env.PLUGIN_ROOT || path.resolve(HERE, "..");
 const UI_URI = "ui://gdrive/pane.html";
-const PLUGIN_VERSION = "0.2.0";
+const PLUGIN_VERSION = JSON.parse(readFileSync(path.join(HERE, "..", "plugin.json"), "utf8")).version;
 // Pure remote origins allowed for Google profile avatars inside the strict MCP App CSP.
 const UI_CSP_RESOURCE_DOMAINS = ["https://lh3.googleusercontent.com"];
 
