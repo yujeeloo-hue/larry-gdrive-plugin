@@ -21,7 +21,7 @@ LARRY_AGENT_REPO=/path/to/LarryAgent npm run verify:archive
 ## Install in Larry Agent
 
 - **Local Dev Link**: Larry Agent → Tools & Plugins → Plugins → Install → Link Local Folder (Dev) → select your local checkout folder.
-- **Archive Install**: Run `npm run pack` and install `dist/gdrive-0.2.1.zip`.
+- **Archive Install**: Run `npm run pack` and install `dist/gdrive-0.2.2.zip`.
 
 ## Interactive Prototype
 

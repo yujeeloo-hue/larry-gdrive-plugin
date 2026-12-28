@@ -1,7 +1,7 @@
 {
   "name": "gdrive",
   "displayName": "Google Drive",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Browse, search, upload, download, export, and manage Google Drive files inside Larry Agent's Third Pane with Desktop OAuth 2.0 PKCE sign-in and full Drive MCP tools.",
   "author": {
     "name": "YouYeeOpenSource"
