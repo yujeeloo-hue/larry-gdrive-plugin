@@ -332,11 +332,15 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
 }
 
 /* ---------- File List & Grid ---------- */
-.gd-content{ flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 12px; }
+.gd-content{
+  flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 12px;
+  container-type: inline-size;
+  container-name: gd-list;
+}
 .gd-list-head{
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 78px 74px 62px 76px;
-  align-items: center; gap: 6px;
+  grid-template-columns: 24px minmax(0, 1fr) 76px;
+  align-items: center; gap: 8px;
   padding: 6px 8px; font-size: 11.5px; font-weight: 600; color: var(--fg-subtle);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky; top: 0; background: var(--surface); z-index: 4;
@@ -344,8 +348,8 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
 .gd-row{
   position: relative;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 78px 74px 62px 76px;
-  align-items: center; gap: 6px;
+  grid-template-columns: 24px minmax(0, 1fr) 76px;
+  align-items: center; gap: 8px;
   min-height: 44px; padding: 5px 8px; border-radius: 10px;
   cursor: pointer; transition: background .1s; user-select: none;
 }
@@ -361,11 +365,32 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
 .gd-row.selected{ background: var(--row-selected); }
 .gd-row.selected:hover{ background: var(--row-selected-hover); }
 
-.sort-head-btn{ display: inline-flex; align-items: center; gap: 4px; }
-#app.is-narrow .gd-list-head,
-#app.is-narrow .gd-row{ grid-template-columns: 24px minmax(0, 1fr) 72px 70px; }
-#app.is-narrow .col-owner,
-#app.is-narrow .col-size{ display: none; }
+.sort-head-btn{ display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.col-owner,
+.col-modified,
+.col-size{ display: none; }
+
+@container gd-list (min-width: 450px){
+  .gd-list-head,
+  .gd-row{ grid-template-columns: 24px minmax(0, 1fr) 132px 76px; }
+  .col-modified{ display: block; }
+  .sort-head-btn.col-modified{ display: inline-flex; }
+}
+@container gd-list (min-width: 540px){
+  .gd-list-head,
+  .gd-row{ grid-template-columns: 24px minmax(0, 1fr) 132px 68px 76px; }
+  .col-size{ display: block; }
+  .sort-head-btn.col-size{ display: inline-flex; }
+}
+@container gd-list (min-width: 700px){
+  .gd-list-head,
+  .gd-row{ grid-template-columns: 24px minmax(0, 1fr) 164px 132px 68px 76px; }
+  .col-owner{ display: block; }
+}
+@container gd-list (min-width: 900px){
+  .gd-list-head,
+  .gd-row{ grid-template-columns: 24px minmax(0, 1fr) 204px 132px 68px 76px; }
+}
 
 .cb{
   width: 16px; height: 16px; border-radius: 4px;
@@ -385,7 +410,8 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
 }
 .file-name span.txt{ overflow: hidden; text-overflow: ellipsis; }
 .col-muted{ font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.owner-pill{ display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.owner-pill{ display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.owner-name{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .owner-dot{
   width: 18px; height: 18px; border-radius: 999px; font-size: 9.5px; font-weight: 600;
   color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none;
@@ -1092,16 +1118,31 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
     if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
     return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
   }
+  function fmtDateTime(iso, withSeconds = false){
+    if (!iso) return '—';
+    const ts = typeof iso === 'number' ? iso : Date.parse(iso);
+    if (!Number.isFinite(ts)) return '—';
+    const d = new Date(ts);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    if (withSeconds){
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+    }
+    return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+  }
   function fmtTime(iso){
     if (!iso) return '—';
     const ts = Date.parse(iso);
     if (!Number.isFinite(ts)) return '—';
     const diff = Date.now() - ts;
-    if (diff < 60000) return t('time.just_now');
-    if (diff < 3600000) return t('time.min_ago', { n: Math.floor(diff / 60000) });
-    if (diff < 86400000) return t('time.hr_ago', { n: Math.floor(diff / 3600000) });
-    const d = new Date(ts);
-    return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    if (diff >= 0 && diff < 60000) return t('time.just_now');
+    if (diff >= 0 && diff < 3600000) return t('time.min_ago', { n: Math.floor(diff / 60000) });
+    if (diff >= 0 && diff < 86400000) return t('time.hr_ago', { n: Math.floor(diff / 3600000) });
+    return fmtDateTime(ts);
   }
   function initialsOf(str){
     const s = String(str || '?').trim();
@@ -1750,14 +1791,19 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
           <button class="cb ${allSel ? 'checked' : ''}" style="opacity:1" data-act="toggle-select-all" aria-label="Select all">${allSel ? ICONS.check : ''}</button>
           <button class="sort-head-btn" data-act="sort" data-val="name">${esc(t('col.name'))}${state.sortBy === 'name' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
           <div class="col-owner">${esc(t('col.owner'))}</div>
-          <button class="sort-head-btn" data-act="sort" data-val="modified">${esc(t('col.modified'))}${state.sortBy === 'modified' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
+          <button class="sort-head-btn col-modified" data-act="sort" data-val="modified">${esc(t('col.modified'))}${state.sortBy === 'modified' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
           <button class="sort-head-btn col-size" data-act="sort" data-val="size">${esc(t('col.size'))}${state.sortBy === 'size' ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : ''}</button>
           <div></div>
         </div>
         ${list.map(it => {
           const sel = state.selected.has(it.id);
           const att = state.attached.has(it.id);
-          const ownerLabel = it.ownerName || it.ownerEmail || '—';
+          const ownerLabel = it.ownerName || it.ownerEmail || '';
+          const ownerTitle = it.ownerName && it.ownerEmail && it.ownerName !== it.ownerEmail
+            ? `${it.ownerName} (${it.ownerEmail})`
+            : (ownerLabel || '—');
+          const modLabel = fmtDateTime(it.modifiedTime);
+          const modTitle = fmtDateTime(it.modifiedTime, true);
           return `
             <div class="gd-row ${sel ? 'selected' : ''}" data-item-row="${esc(it.id)}" ${!it.trashed ? `draggable="true" data-drag-id="${esc(it.id)}"` : ''}>
               <button class="cb ${sel ? 'checked' : ''}" data-act="toggle-select" data-id="${esc(it.id)}" aria-label="Select">${sel ? ICONS.check : ''}</button>
@@ -1772,10 +1818,12 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
                   </div>
                 </div>
               </div>
-              <div class="col-muted col-owner">
-                <span class="owner-pill"><span class="owner-dot" style="background:${colorFor(ownerLabel)}">${esc(initialsOf(ownerLabel))}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(ownerLabel)}</span></span>
+              <div class="col-muted col-owner" title="${esc(ownerTitle)}">
+                ${ownerLabel
+                  ? `<span class="owner-pill"><span class="owner-dot" style="background:${colorFor(ownerLabel)}">${esc(initialsOf(ownerLabel))}</span><span class="owner-name">${esc(ownerLabel)}</span></span>`
+                  : '—'}
               </div>
-              <div class="col-muted">${esc(fmtTime(it.modifiedTime))}</div>
+              <div class="col-muted col-modified" title="${esc(modTitle)}">${esc(modLabel)}</div>
               <div class="col-muted col-size">${esc(fmtSize(it.size))}</div>
               <div class="row-actions">
                 ${!it.trashed ? `
@@ -1815,7 +1863,7 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
             </div>
             ${renderGridThumb(it)}
             <div class="file-card-foot">
-              <span>${esc(fmtTime(it.modifiedTime))}</span>
+              <span title="${esc(fmtDateTime(it.modifiedTime, true))}">${esc(fmtDateTime(it.modifiedTime))}</span>
               <span>${state.attached.has(it.id) ? '<span class="badge-ctx">Larry</span>' : esc(fmtSize(it.size))}</span>
             </div>
           </div>`).join('') + '</div>';
@@ -1887,11 +1935,11 @@ code{ font-family: var(--font-mono); font-size: 11.5px; background: var(--surfac
                 <div class="meta-k">${esc(t('drawer.type'))}</div><div class="meta-v">${esc(t('type.' + it.kind))}</div>
                 <div class="meta-k">${esc(t('drawer.size'))}</div><div class="meta-v">${esc(fmtSize(it.size))}</div>
                 <div class="meta-k">${esc(t('drawer.owner'))}</div><div class="meta-v">${esc(it.ownerEmail || it.ownerName || '—')}</div>
-                <div class="meta-k">${esc(t('drawer.modified'))}</div><div class="meta-v">${esc(fmtTime(it.modifiedTime))}</div>
+                <div class="meta-k">${esc(t('drawer.modified'))}</div><div class="meta-v">${esc(fmtDateTime(it.modifiedTime, true))}</div>
                 <div class="meta-k">${esc(t('drawer.id'))}</div><div class="meta-v"><code>${esc(it.id)}</code></div>
               </div>
               ${caps.length ? `<div><div class="field-lbl">${esc(t('drawer.caps'))}</div><div class="cap-chips">${caps.map(c => `<span class="cap-chip">${esc(c)}</span>`).join('')}</div></div>` : ''}
-              ${revisions.length ? `<div><div class="field-lbl">${esc(t('drawer.revisions'))}</div><div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg-muted)">${revisions.slice(0, 5).map(r => `<div>• ${esc(fmtTime(r.modifiedTime))} · ${esc(r.lastModifyingUser?.displayName || r.lastModifyingUser?.emailAddress || r.id)}</div>`).join('')}</div></div>` : ''}
+              ${revisions.length ? `<div><div class="field-lbl">${esc(t('drawer.revisions'))}</div><div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg-muted)">${revisions.slice(0, 5).map(r => `<div>• ${esc(fmtDateTime(r.modifiedTime))} · ${esc(r.lastModifyingUser?.displayName || r.lastModifyingUser?.emailAddress || r.id)}</div>`).join('')}</div></div>` : ''}
             ` : `
               ${comments.length ? comments.map(c => `
                 <div class="comment-item ${c.resolved ? 'resolved' : ''}">

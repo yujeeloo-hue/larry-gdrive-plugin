@@ -33,6 +33,9 @@ describe("ui/pane.html invariants", () => {
     assert.ok(html.includes('draggable="true"'), "rows/cards should be draggable");
     assert.ok(html.includes("ui/start-promise-drag"), "supports OS lazy file-promise drag");
     assert.ok(html.includes("ui/register-drag-context"), "supports drag-to-composer context");
+    assert.ok(html.includes("@container gd-list"), "uses container queries for responsive list columns");
+    assert.ok(html.includes("function fmtDateTime("), "formats full date and time for modified column");
+    assert.ok(html.includes('class="col-muted col-modified"'), "modified column has dedicated responsive class");
   });
 
   it("ships frameless Google Drive 2026 SVG assets", async () => {
